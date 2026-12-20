@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
   Globe, 
@@ -7,11 +7,13 @@ import {
 } from 'lucide-react';
 import { InstagramIcon, FacebookIcon } from './SocialIcons';
 import { SITE_CONTACT, buildWhatsAppUrl } from '../config/site';
-import averiqLogo from '../assets/averiq_logo_extendido.jpg';
+import { LegalModal, type LegalDocumentType } from './LegalModal';
+import averiqLogo from '../assets/averiq_logo_extendido.webp';
 
 export const Footer: React.FC = () => {
   const { t, i18n } = useTranslation();
   const isEs = i18n.language.startsWith('es');
+  const [legalDoc, setLegalDoc] = useState<LegalDocumentType | null>(null);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -78,12 +80,12 @@ export const Footer: React.FC = () => {
               {t('footer.solutions_title')}
             </h4>
             <ul className="space-y-2">
-              <li><a href="#soluciones" className="hover:text-cyan-400 transition">Chatbots de Atención 24/7</a></li>
-              <li><a href="#soluciones" className="hover:text-cyan-400 transition">Chatbots de Ventas & Prospección</a></li>
-              <li><a href="#soluciones" className="hover:text-cyan-400 transition">POS para Pequeños Negocios</a></li>
-              <li><a href="#soluciones" className="hover:text-cyan-400 transition">Cuentas a Pagar & Proveedores</a></li>
-              <li><a href="#soluciones" className="hover:text-cyan-400 transition">Consultorios: Turnos & Obras Sociales</a></li>
-              <li><a href="#soluciones" className="hover:text-cyan-400 transition">Consultoría Estratégica en IA</a></li>
+              <li><a href="#soluciones" className="hover:text-cyan-400 transition">{t('solutions.items.chatbot_support.title')}</a></li>
+              <li><a href="#soluciones" className="hover:text-cyan-400 transition">{t('solutions.items.chatbot_sales.title')}</a></li>
+              <li><a href="#soluciones" className="hover:text-cyan-400 transition">{t('solutions.items.pos_system.title')}</a></li>
+              <li><a href="#soluciones" className="hover:text-cyan-400 transition">{t('solutions.items.accounts_payable.title')}</a></li>
+              <li><a href="#soluciones" className="hover:text-cyan-400 transition">{t('solutions.items.clinics_health.title')}</a></li>
+              <li><a href="#soluciones" className="hover:text-cyan-400 transition">{t('solutions.items.ai_consulting.title')}</a></li>
             </ul>
           </div>
 
@@ -117,13 +119,27 @@ export const Footer: React.FC = () => {
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
           <p>© {new Date().getFullYear()} Averiq. {t('footer.rights')}</p>
           <div className="flex items-center gap-4">
-            <a href="#" className="hover:text-slate-400 transition">{t('footer.privacy')}</a>
+            <button
+              type="button"
+              onClick={() => setLegalDoc('privacy')}
+              className="hover:text-slate-300 transition cursor-pointer"
+            >
+              {t('footer.privacy')}
+            </button>
             <span>•</span>
-            <a href="#" className="hover:text-slate-400 transition">{t('footer.terms')}</a>
+            <button
+              type="button"
+              onClick={() => setLegalDoc('terms')}
+              className="hover:text-slate-300 transition cursor-pointer"
+            >
+              {t('footer.terms')}
+            </button>
           </div>
         </div>
 
       </div>
+
+      <LegalModal documentType={legalDoc} onClose={() => setLegalDoc(null)} />
     </footer>
   );
 };

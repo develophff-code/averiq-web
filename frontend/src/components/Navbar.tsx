@@ -10,7 +10,7 @@ import {
   Layers, 
   ChevronDown 
 } from 'lucide-react';
-import averiqLogo from '../assets/averiq_logo_extendido.jpg';
+import averiqLogo from '../assets/averiq_logo_extendido.webp';
 
 interface NavbarProps {
   onOpenContactModal?: () => void;

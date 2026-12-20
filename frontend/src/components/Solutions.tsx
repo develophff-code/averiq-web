@@ -81,12 +81,18 @@ export const Solutions: React.FC<SolutionsProps> = ({ onSelectService }) => {
               {/* Live Preview Box */}
               <div className="mb-6 p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/90 space-y-2 text-xs">
                 <div className="flex items-start gap-2 text-slate-300">
-                  <span className="text-[10px] font-mono text-slate-500">User:</span>
-                  <p className="italic">"¿Qué horarios tienen para entrega hoy?"</p>
+                  <span className="text-[10px] font-mono text-slate-500">{isEs ? 'Usuario:' : 'User:'}</span>
+                  <p className="italic">
+                    {isEs ? '"¿Qué horarios tienen para entrega hoy?"' : '"What are your delivery hours today?"'}
+                  </p>
                 </div>
                 <div className="flex items-start gap-2 text-cyan-300 bg-cyan-950/30 p-2 rounded-lg border border-cyan-500/20">
                   <span className="text-[10px] font-mono text-cyan-400 font-bold">Averiq Bot:</span>
-                  <p>"Despachamos hasta las 18:00 hs. Tu pedido #4920 ya está listo para retiro."</p>
+                  <p>
+                    {isEs
+                      ? '"Despachamos hasta las 18:00 hs. Tu pedido #4920 ya está listo para retiro."'
+                      : '"We ship until 6:00 PM. Your order #4920 is already ready for pickup."'}
+                  </p>
                 </div>
               </div>
 
@@ -133,9 +139,11 @@ export const Solutions: React.FC<SolutionsProps> = ({ onSelectService }) => {
               {/* Metric Feature */}
               <div className="mb-6 p-3.5 rounded-xl bg-blue-950/20 border border-blue-500/20 flex items-center justify-between">
                 <div>
-                  <div className="text-[10px] uppercase font-mono text-slate-400">Lead Conversion Boost</div>
+                  <div className="text-[10px] uppercase font-mono text-slate-400">
+                    {isEs ? 'Aumento en Conversión' : 'Lead Conversion Boost'}
+                  </div>
                   <div className="text-base font-bold text-white flex items-center gap-1.5">
-                    <span>+3.4x Cierres Rápidos</span>
+                    <span>{isEs ? '+3.4x Cierres Rápidos' : '+3.4x Faster Closings'}</span>
                   </div>
                 </div>
                 <div className="text-xs font-mono font-bold px-2 py-1 rounded bg-blue-500/20 text-blue-300">
@@ -187,7 +195,7 @@ export const Solutions: React.FC<SolutionsProps> = ({ onSelectService }) => {
               <div className="mb-6 p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
                   <Receipt className="w-4 h-4 text-emerald-400" />
-                  <span className="text-slate-300 font-mono">Stock & Factura #1084</span>
+                  <span className="text-slate-300 font-mono">{isEs ? 'Stock & Factura #1084' : 'Stock & Receipt #1084'}</span>
                 </div>
                 <span className="font-mono text-emerald-400 font-bold">$12.450 OK</span>
               </div>
@@ -236,9 +244,13 @@ export const Solutions: React.FC<SolutionsProps> = ({ onSelectService }) => {
               <div className="mb-6 p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 text-xs flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <CreditCard className="w-4 h-4 text-amber-400" />
-                  <span className="text-slate-300 font-mono">OCR Extracción: Factura A</span>
+                  <span className="text-slate-300 font-mono">
+                    {isEs ? 'OCR Extracción: Factura A' : 'OCR Parsing: Invoice A'}
+                  </span>
                 </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">100% Precisión</span>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">
+                  {isEs ? '100% Precisión' : '100% Accuracy'}
+                </span>
               </div>
 
               <ul className="space-y-2 mb-6 text-xs text-slate-300">
@@ -285,7 +297,9 @@ export const Solutions: React.FC<SolutionsProps> = ({ onSelectService }) => {
               <div className="mb-6 p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 text-xs flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-rose-400" />
-                  <span className="text-slate-300 font-mono">Turno #34: Dr. Gómez</span>
+                  <span className="text-slate-300 font-mono">
+                    {isEs ? 'Turno #34: Dr. Gómez' : 'Appt #34: Dr. Gómez'}
+                  </span>
                 </div>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">OSDE / Swiss OK</span>
               </div>
@@ -336,7 +350,9 @@ export const Solutions: React.FC<SolutionsProps> = ({ onSelectService }) => {
                   <Sparkles className="w-4 h-4 text-indigo-400" />
                   <span className="text-slate-300 font-mono">LLM On-Premise / Cloud</span>
                 </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">100% Privado</span>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">
+                  {isEs ? '100% Privado' : '100% Private'}
+                </span>
               </div>
 
               <ul className="space-y-2 mb-6 text-xs text-slate-300">

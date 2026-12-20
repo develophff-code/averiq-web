@@ -12,6 +12,7 @@ interface ChatMessage {
   text: string;
   time?: string;
   isLeadConfirmation?: boolean;
+  isWelcome?: boolean;
 }
 
 export const LiveChatWidget: React.FC = () => {
@@ -27,12 +28,15 @@ export const LiveChatWidget: React.FC = () => {
     return newId;
   });
 
+  const welcomeText = isEs
+    ? "¡Hola! 👋 Soy el asistente inteligente de Averiq. ¿En qué solución para tu negocio o consulta puedo orientarte?"
+    : "Hello! 👋 I'm the Averiq assistant. Which solution or service can I guide you with?";
+
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       sender: 'bot',
-      text: isEs 
-        ? "¡Hola! 👋 Soy el asistente inteligente de Averiq. ¿En qué solución para tu negocio o consulta puedo orientarte?" 
-        : "Hello! 👋 I'm the Averiq assistant. Which solution or service can I guide you with?",
+      text: '',
+      isWelcome: true,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     }
   ]);
@@ -74,7 +78,7 @@ export const LiveChatWidget: React.FC = () => {
         body: JSON.stringify({
           sessionId,
           message: text,
-          history: messages.slice(-8).map(m => ({ sender: m.sender, text: m.text })),
+          history: messages.slice(-8).map(m => ({ sender: m.sender, text: m.isWelcome ? welcomeText : m.text })),
           locale: i18n.language
         })
       });
@@ -189,7 +193,7 @@ export const LiveChatWidget: React.FC = () => {
                       : 'bg-slate-900 border border-slate-800 text-slate-200 rounded-bl-none shadow-sm'
                   }`}
                 >
-                  {m.text}
+                  {m.isWelcome ? welcomeText : m.text}
                 </div>
                 {m.time && (
                   <span className="text-[9px] font-mono text-slate-500 mt-1 px-1">{m.time}</span>

@@ -25,12 +25,15 @@ export const InteractiveSimulator: React.FC = () => {
   // =========================================================================
   // 1. CHATBOT SIMULATOR STATE & AI INTEGRATION (GEMINI REAL-TIME)
   // =========================================================================
-  const [chatMessages, setChatMessages] = useState<Array<{ sender: 'user' | 'bot'; text: string; time: string; latency?: number }>>([
+  const welcomeChatText = isEs
+    ? "¡Hola! Soy el Agente Técnico de Averiq impulsado por IA en tiempo real. Pregúntame sobre arquitectura, integraciones con WhatsApp, POS, turnos médicos o desarrollo SaaS a medida."
+    : "Hello! I am Averiq's real-time AI Technical Agent. Ask me about system architecture, WhatsApp integration, POS, clinic management, or custom SaaS engineering.";
+
+  const [chatMessages, setChatMessages] = useState<Array<{ sender: 'user' | 'bot'; text: string; time: string; latency?: number; isWelcome?: boolean }>>([
     {
       sender: 'bot',
-      text: isEs 
-        ? "¡Hola! Soy el Agente Técnico de Averiq impulsado por IA en tiempo real. Pregúntame sobre arquitectura, integraciones con WhatsApp, POS, turnos médicos o desarrollo SaaS a medida."
-        : "Hello! I am Averiq's real-time AI Technical Agent. Ask me about system architecture, WhatsApp integration, POS, clinic management, or custom SaaS engineering.",
+      text: '',
+      isWelcome: true,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     }
   ]);
@@ -78,7 +81,7 @@ export const InteractiveSimulator: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: query,
-          history: chatMessages.slice(-6).map(m => ({ sender: m.sender, text: m.text })),
+          history: chatMessages.slice(-6).map(m => ({ sender: m.sender, text: m.isWelcome ? welcomeChatText : m.text })),
           locale: i18n.language
         })
       });
@@ -116,21 +119,21 @@ export const InteractiveSimulator: React.FC = () => {
   // =========================================================================
   // 2. POS SIMULATOR STATE & ADVANCED COMPUTATION
   // =========================================================================
-  const [posCart, setPosCart] = useState<Array<{ id: number; name: string; price: number; qty: number }>>([
-    { id: 1, name: isEs ? "Café de Especialidad 250g" : "Specialty Coffee 250g", price: 4500, qty: 2 },
-    { id: 2, name: isEs ? "Taza Térmica Averiq" : "Averiq Thermal Mug", price: 7800, qty: 1 }
+  const [posCart, setPosCart] = useState<Array<{ id: number; nameEs: string; nameEn: string; price: number; qty: number }>>([
+    { id: 1, nameEs: "Café de Especialidad 250g", nameEn: "Specialty Coffee 250g", price: 4500, qty: 2 },
+    { id: 2, nameEs: "Taza Térmica Averiq", nameEn: "Averiq Thermal Mug", price: 7800, qty: 1 }
   ]);
   const [posSuccess, setPosSuccess] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<'qr' | 'card' | 'cash'>('qr');
   const [discountApplied, setDiscountApplied] = useState(false);
 
-  const addItemToCart = (item: { name: string; price: number }) => {
+  const addItemToCart = (item: { nameEs: string; nameEn: string; price: number }) => {
     setPosCart(prev => {
-      const existing = prev.find(i => i.name === item.name);
+      const existing = prev.find(i => i.nameEs === item.nameEs);
       if (existing) {
-        return prev.map(i => i.name === item.name ? { ...i, qty: i.qty + 1 } : i);
+        return prev.map(i => i.nameEs === item.nameEs ? { ...i, qty: i.qty + 1 } : i);
       }
-      return [...prev, { id: Date.now(), name: item.name, price: item.price, qty: 1 }];
+      return [...prev, { id: Date.now(), ...item, qty: 1 }];
     });
   };
 
@@ -154,18 +157,45 @@ export const InteractiveSimulator: React.FC = () => {
   // =========================================================================
   // 3. CLINICS SIMULATOR STATE & REALISTIC BOOKING
   // =========================================================================
-  const [selectedDoctor, setSelectedDoctor] = useState("Dra. Florencia Silva (Cardiología)");
-  const [selectedInsurance, setSelectedInsurance] = useState("OSDE 310");
+  const [selectedDoctorId, setSelectedDoctorId] = useState("silva");
+  const [selectedInsuranceId, setSelectedInsuranceId] = useState("osde");
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
 
   const doctorsList = [
-    { name: "Dra. Florencia Silva (Cardiología)", slots: ["09:30 hs", "11:00 hs", "16:15 hs"] },
-    { name: "Dr. Mariano Castro (Traumatología)", slots: ["10:15 hs", "14:30 hs", "18:00 hs"] },
-    { name: "Dra. Lucía Méndez (Dermatología)", slots: ["08:45 hs", "12:30 hs", "15:00 hs"] }
+    {
+      id: "silva",
+      shortName: "Dra. Florencia Silva",
+      labelEs: "Dra. Florencia Silva (Cardiología)",
+      labelEn: "Dr. Florencia Silva (Cardiology)",
+      slots: ["09:30 hs", "11:00 hs", "16:15 hs"]
+    },
+    {
+      id: "castro",
+      shortName: "Dr. Mariano Castro",
+      labelEs: "Dr. Mariano Castro (Traumatología)",
+      labelEn: "Dr. Mariano Castro (Orthopedics)",
+      slots: ["10:15 hs", "14:30 hs", "18:00 hs"]
+    },
+    {
+      id: "mendez",
+      shortName: "Dra. Lucía Méndez",
+      labelEs: "Dra. Lucía Méndez (Dermatología)",
+      labelEn: "Dr. Lucía Méndez (Dermatology)",
+      slots: ["08:45 hs", "12:30 hs", "15:00 hs"]
+    }
   ];
 
-  const currentDoctorData = doctorsList.find(d => d.name === selectedDoctor) || doctorsList[0];
+  const insuranceOptions = [
+    { id: "osde", labelEs: "OSDE 310 - AFILIADO ACTIVO", labelEn: "OSDE 310 - ACTIVE MEMBER" },
+    { id: "swiss", labelEs: "Swiss Medical - PLAN BLACK", labelEn: "Swiss Medical - BLACK PLAN" },
+    { id: "galeno", labelEs: "Galeno - COBERTURA 220", labelEn: "Galeno - COVERAGE 220" },
+    { id: "medife", labelEs: "Medifé - PLAN PLATA", labelEn: "Medifé - SILVER PLAN" },
+    { id: "private", labelEs: "Particular / Consulta Privada", labelEn: "Private / Self-Pay Visit" }
+  ];
+
+  const currentDoctorData = doctorsList.find(d => d.id === selectedDoctorId) || doctorsList[0];
+  const currentInsuranceData = insuranceOptions.find(o => o.id === selectedInsuranceId) || insuranceOptions[0];
 
   const handleConfirmBooking = (slot: string) => {
     setSelectedSlot(slot);
@@ -177,37 +207,37 @@ export const InteractiveSimulator: React.FC = () => {
   // =========================================================================
   const invoicePresets = [
     {
-      provider: "Servicios Cloud AWS / Hosting",
+      providerEs: "Servicios Cloud AWS / Hosting",
+      providerEn: "AWS Cloud Services / Hosting",
       cuit: "30-71489201-9",
       number: "FC-A-0001-00049281",
       neto: "$ 122.727,27",
       iva: "$ 25.772,73",
       amount: "$ 148.500,00",
       dueDate: "28/08/2026",
-      confidence: "99.8%",
-      status: "VALIDADO SIN DUPLICADOS — APROBADO"
+      confidence: "99.8%"
     },
     {
-      provider: "Distribuidora Tech Argentina S.A.",
+      providerEs: "Distribuidora Tech Argentina S.A.",
+      providerEn: "Tech Distribution Argentina Inc.",
       cuit: "30-68994321-4",
       number: "FC-A-0008-00091244",
       neto: "$ 315.785,12",
       iva: "$ 66.314,88",
       amount: "$ 382.100,00",
       dueDate: "05/09/2026",
-      confidence: "99.4%",
-      status: "VALIDADO SIN DUPLICADOS — APROBADO"
+      confidence: "99.4%"
     },
     {
-      provider: "Consultora Legal & Tributaria",
+      providerEs: "Consultora Legal & Tributaria",
+      providerEn: "Legal & Tax Advisory Firm",
       cuit: "33-70112948-9",
       number: "FC-A-0002-00018440",
       neto: "$ 173.553,72",
       iva: "$ 36.446,28",
       amount: "$ 210.000,00",
       dueDate: "12/09/2026",
-      confidence: "99.9%",
-      status: "VALIDADO SIN DUPLICADOS — APROBADO"
+      confidence: "99.9%"
     }
   ];
 
@@ -318,7 +348,7 @@ export const InteractiveSimulator: React.FC = () => {
                 </div>
                 {lastLatency && (
                   <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 self-start sm:self-auto">
-                    ⚡ Latencia: {lastLatency}ms
+                    ⚡ {isEs ? 'Latencia' : 'Latency'}: {lastLatency}ms
                   </span>
                 )}
               </div>
@@ -340,7 +370,7 @@ export const InteractiveSimulator: React.FC = () => {
                           : 'bg-slate-900/95 border border-slate-800 text-slate-200 rounded-bl-none shadow-sm'
                       }`}
                     >
-                      {msg.text}
+                      {msg.isWelcome ? welcomeChatText : msg.text}
                     </div>
                     <div className="flex items-center gap-2 text-[9px] font-mono text-slate-500 mt-1 px-1">
                       <span>{msg.time}</span>
@@ -416,12 +446,16 @@ export const InteractiveSimulator: React.FC = () => {
                     <Store className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-white">Averiq Smart POS — Punto de Venta Express</h4>
-                    <p className="text-[11px] text-slate-400">Terminal de Cobro, Facturación & Control de Inventario</p>
+                    <h4 className="text-sm font-bold text-white">
+                      {isEs ? 'Averiq Smart POS — Punto de Venta Express' : 'Averiq Smart POS — Express Point of Sale'}
+                    </h4>
+                    <p className="text-[11px] text-slate-400">
+                      {isEs ? 'Terminal de Cobro, Facturación & Control de Inventario' : 'Checkout Terminal, Billing & Inventory Control'}
+                    </p>
                   </div>
                 </div>
                 <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/40 text-emerald-400">
-                  Caja #01: ONLINE
+                  {isEs ? 'Caja #01: ONLINE' : 'Register #01: ONLINE'}
                 </span>
               </div>
 
@@ -433,28 +467,28 @@ export const InteractiveSimulator: React.FC = () => {
                   </div>
                   <div className="grid grid-cols-2 gap-2.5">
                     <button
-                      onClick={() => addItemToCart({ name: isEs ? "Pack 3 Remeras" : "Pack 3 T-Shirts", price: 18500 })}
+                      onClick={() => addItemToCart({ nameEs: "Pack 3 Remeras", nameEn: "Pack 3 T-Shirts", price: 18500 })}
                       className="p-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-500/50 text-left transition flex flex-col justify-between group"
                     >
                       <span className="text-xs font-semibold text-white group-hover:text-emerald-300 transition-colors">{isEs ? 'Pack 3 Remeras' : 'Pack 3 T-Shirts'}</span>
                       <span className="text-xs font-mono font-bold text-emerald-400 mt-2">$ 18.500</span>
                     </button>
                     <button
-                      onClick={() => addItemToCart({ name: isEs ? "Mochila Urbana" : "Urban Backpack", price: 34000 })}
+                      onClick={() => addItemToCart({ nameEs: "Mochila Urbana", nameEn: "Urban Backpack", price: 34000 })}
                       className="p-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-500/50 text-left transition flex flex-col justify-between group"
                     >
                       <span className="text-xs font-semibold text-white group-hover:text-emerald-300 transition-colors">{isEs ? 'Mochila Urbana' : 'Urban Backpack'}</span>
                       <span className="text-xs font-mono font-bold text-emerald-400 mt-2">$ 34.000</span>
                     </button>
                     <button
-                      onClick={() => addItemToCart({ name: isEs ? "Auriculares Wireless" : "Wireless Headphones", price: 29900 })}
+                      onClick={() => addItemToCart({ nameEs: "Auriculares Wireless", nameEn: "Wireless Headphones", price: 29900 })}
                       className="p-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-500/50 text-left transition flex flex-col justify-between group"
                     >
                       <span className="text-xs font-semibold text-white group-hover:text-emerald-300 transition-colors">{isEs ? 'Auriculares BT' : 'BT Headphones'}</span>
                       <span className="text-xs font-mono font-bold text-emerald-400 mt-2">$ 29.900</span>
                     </button>
                     <button
-                      onClick={() => addItemToCart({ name: isEs ? "Servicio Técnico Express" : "Express Tech Support", price: 12000 })}
+                      onClick={() => addItemToCart({ nameEs: "Servicio Técnico Express", nameEn: "Express Tech Support", price: 12000 })}
                       className="p-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-500/50 text-left transition flex flex-col justify-between group"
                     >
                       <span className="text-xs font-semibold text-white group-hover:text-emerald-300 transition-colors">{isEs ? 'Servicio Express' : 'Tech Support'}</span>
@@ -464,25 +498,27 @@ export const InteractiveSimulator: React.FC = () => {
 
                   {/* Payment method selector */}
                   <div className="pt-2">
-                    <span className="text-[11px] text-slate-400 block mb-1.5 font-medium">Método de Cobro:</span>
+                    <span className="text-[11px] text-slate-400 block mb-1.5 font-medium">
+                      {isEs ? 'Método de Cobro:' : 'Payment Method:'}
+                    </span>
                     <div className="grid grid-cols-3 gap-2">
                       <button
                         onClick={() => setPaymentMethod('qr')}
                         className={`p-2 rounded-lg text-xs font-semibold border transition ${paymentMethod === 'qr' ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-slate-900 border-slate-800 text-slate-400'}`}
                       >
-                        QR Interoperable
+                        {isEs ? 'QR Interoperable' : 'Interoperable QR'}
                       </button>
                       <button
                         onClick={() => setPaymentMethod('card')}
                         className={`p-2 rounded-lg text-xs font-semibold border transition ${paymentMethod === 'card' ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-slate-900 border-slate-800 text-slate-400'}`}
                       >
-                        Tarjeta / Débito
+                        {isEs ? 'Tarjeta / Débito' : 'Card / Debit'}
                       </button>
                       <button
                         onClick={() => setPaymentMethod('cash')}
                         className={`p-2 rounded-lg text-xs font-semibold border transition ${paymentMethod === 'cash' ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-slate-900 border-slate-800 text-slate-400'}`}
                       >
-                        Efectivo
+                        {isEs ? 'Efectivo' : 'Cash'}
                       </button>
                     </div>
                   </div>
@@ -492,8 +528,12 @@ export const InteractiveSimulator: React.FC = () => {
                 <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col justify-between space-y-4">
                   <div>
                     <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
-                      <span className="text-xs font-mono text-slate-400 font-bold">Ticket Digital #1094</span>
-                      <span className="text-[10px] font-mono text-emerald-400 font-bold">AFIP Factura B</span>
+                      <span className="text-xs font-mono text-slate-400 font-bold">
+                        {isEs ? 'Ticket Digital #1094' : 'Digital Receipt #1094'}
+                      </span>
+                      <span className="text-[10px] font-mono text-emerald-400 font-bold">
+                        {isEs ? 'AFIP Factura B' : 'Tax Invoice B'}
+                      </span>
                     </div>
 
                     <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
@@ -504,7 +544,7 @@ export const InteractiveSimulator: React.FC = () => {
                       ) : (
                         posCart.map(item => (
                           <div key={item.id} className="flex items-center justify-between text-xs group">
-                            <span className="text-slate-300">{item.name} x{item.qty}</span>
+                            <span className="text-slate-300">{isEs ? item.nameEs : item.nameEn} x{item.qty}</span>
                             <div className="flex items-center gap-2">
                               <span className="font-mono text-white font-semibold">
                                 $ {(item.price * item.qty).toLocaleString()}
@@ -526,7 +566,9 @@ export const InteractiveSimulator: React.FC = () => {
                         onClick={() => setDiscountApplied(!discountApplied)}
                         className={`text-[11px] underline ${discountApplied ? 'text-emerald-400 font-bold' : 'text-slate-400'}`}
                       >
-                        {discountApplied ? '✓ Descuento 10% aplicado' : '+ Aplicar Cupón AVERIQ10'}
+                        {discountApplied
+                          ? (isEs ? '✓ Descuento 10% aplicado' : '✓ 10% discount applied')
+                          : (isEs ? '+ Aplicar Cupón AVERIQ10' : '+ Apply Coupon AVERIQ10')}
                       </button>
                       {discountApplied && (
                         <span className="font-mono text-emerald-400 text-xs">-$ {Math.round(rawTotal * 0.1).toLocaleString()}</span>
@@ -572,12 +614,16 @@ export const InteractiveSimulator: React.FC = () => {
                     <Stethoscope className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-white">Averiq MedTech — Turnos & Obras Sociales</h4>
-                    <p className="text-[11px] text-slate-400">Gestión Integral de Consultorios, Especialidades y Pacientes</p>
+                    <h4 className="text-sm font-bold text-white">
+                      {isEs ? 'Averiq MedTech — Turnos & Obras Sociales' : 'Averiq MedTech — Appointments & Insurance'}
+                    </h4>
+                    <p className="text-[11px] text-slate-400">
+                      {isEs ? 'Gestión Integral de Consultorios, Especialidades y Pacientes' : 'End-to-End Management for Clinics, Specialties & Patients'}
+                    </p>
                   </div>
                 </div>
                 <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-rose-950/60 border border-rose-500/40 text-rose-400">
-                  Agenda Sincronizada
+                  {isEs ? 'Agenda Sincronizada' : 'Synced Schedule'}
                 </span>
               </div>
 
@@ -585,15 +631,15 @@ export const InteractiveSimulator: React.FC = () => {
                 <div className="space-y-2">
                   <label className="text-slate-400 font-medium">{isEs ? 'Profesional Médico / Especialidad:' : 'Medical Professional / Specialty:'}</label>
                   <select
-                    value={selectedDoctor}
+                    value={selectedDoctorId}
                     onChange={(e) => {
-                      setSelectedDoctor(e.target.value);
+                      setSelectedDoctorId(e.target.value);
                       setBookingConfirmed(false);
                     }}
                     className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-rose-500"
                   >
                     {doctorsList.map(d => (
-                      <option key={d.name} value={d.name}>{d.name}</option>
+                      <option key={d.id} value={d.id}>{isEs ? d.labelEs : d.labelEn}</option>
                     ))}
                   </select>
                 </div>
@@ -601,15 +647,13 @@ export const InteractiveSimulator: React.FC = () => {
                 <div className="space-y-2">
                   <label className="text-slate-400 font-medium">{isEs ? 'Obra Social / Cobertura Médica:' : 'Health Insurance:'}</label>
                   <select
-                    value={selectedInsurance}
-                    onChange={(e) => setSelectedInsurance(e.target.value)}
+                    value={selectedInsuranceId}
+                    onChange={(e) => setSelectedInsuranceId(e.target.value)}
                     className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-emerald-400 font-mono font-bold focus:outline-none focus:border-emerald-500"
                   >
-                    <option>OSDE 310 - AFILIADO ACTIVO</option>
-                    <option>Swiss Medical - PLAN BLACK</option>
-                    <option>Galeno - COBERTURA 220</option>
-                    <option>Medifé - PLAN PLATA</option>
-                    <option>Particular / Consulta Privada</option>
+                    {insuranceOptions.map(opt => (
+                      <option key={opt.id} value={opt.id}>{isEs ? opt.labelEs : opt.labelEn}</option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -620,7 +664,9 @@ export const InteractiveSimulator: React.FC = () => {
                     <Calendar className="w-3.5 h-3.5 text-rose-400" />
                     {isEs ? 'Turnos Disponibles para Mañana:' : 'Available Slots Tomorrow:'}
                   </span>
-                  <span className="text-[10px] text-slate-500">Duración: 30 min</span>
+                  <span className="text-[10px] text-slate-500">
+                    {isEs ? 'Duración: 30 min' : 'Duration: 30 min'}
+                  </span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2">
@@ -645,13 +691,21 @@ export const InteractiveSimulator: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <CheckCircle className="w-4 h-4 text-rose-400 shrink-0" />
                       <div>
-                        <div>¡Turno reservado para las {selectedSlot} con {selectedDoctor.split(' (')[0]}!</div>
+                        <div>
+                          {isEs
+                            ? `¡Turno reservado para las ${selectedSlot} con ${currentDoctorData.shortName}!`
+                            : `Appointment booked for ${selectedSlot} with ${currentDoctorData.shortName}!`}
+                        </div>
                         <div className="text-[10px] text-rose-400 font-normal mt-0.5">
-                          Cobertura ({selectedInsurance}) validada. Recordatorio programado por WhatsApp.
+                          {isEs
+                            ? `Cobertura (${currentInsuranceData.labelEs}) validada. Recordatorio programado por WhatsApp.`
+                            : `Coverage (${currentInsuranceData.labelEn}) verified. WhatsApp reminder scheduled.`}
                         </div>
                       </div>
                     </div>
-                    <button onClick={() => setBookingConfirmed(false)} className="text-[10px] underline ml-2 shrink-0">Nuevo Turno</button>
+                    <button onClick={() => setBookingConfirmed(false)} className="text-[10px] underline ml-2 shrink-0">
+                      {isEs ? 'Nuevo Turno' : 'New Booking'}
+                    </button>
                   </div>
                 )}
               </div>
@@ -669,8 +723,12 @@ export const InteractiveSimulator: React.FC = () => {
                     <FileText className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-white">Averiq FinOps — Cuentas a Pagar & Proveedores</h4>
-                    <p className="text-[11px] text-slate-400">Extracción Inteligente OCR, Detección de Duplicados & Control de Pagos</p>
+                    <h4 className="text-sm font-bold text-white">
+                      {isEs ? 'Averiq FinOps — Cuentas a Pagar & Proveedores' : 'Averiq FinOps — Accounts Payable & Vendors'}
+                    </h4>
+                    <p className="text-[11px] text-slate-400">
+                      {isEs ? 'Extracción Inteligente OCR, Detección de Duplicados & Control de Pagos' : 'Smart OCR Extraction, Duplicate Detection & Payment Control'}
+                    </p>
                   </div>
                 </div>
                 <button
@@ -687,27 +745,39 @@ export const InteractiveSimulator: React.FC = () => {
               <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                   <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                    <div className="text-[10px] text-slate-500 uppercase font-mono">Proveedor Detectado</div>
-                    <div className="font-bold text-white mt-1 truncate">{currentInvoice.provider}</div>
+                    <div className="text-[10px] text-slate-500 uppercase font-mono">
+                      {isEs ? 'Proveedor Detectado' : 'Detected Vendor'}
+                    </div>
+                    <div className="font-bold text-white mt-1 truncate">
+                      {isEs ? currentInvoice.providerEs : currentInvoice.providerEn}
+                    </div>
                   </div>
                   <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
                     <div className="text-[10px] text-slate-500 uppercase font-mono">CUIT / Tax ID</div>
                     <div className="font-mono text-cyan-400 font-bold mt-1">{currentInvoice.cuit}</div>
                   </div>
                   <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                    <div className="text-[10px] text-slate-500 uppercase font-mono">N° Comprobante</div>
+                    <div className="text-[10px] text-slate-500 uppercase font-mono">
+                      {isEs ? 'N° Comprobante' : 'Invoice Number'}
+                    </div>
                     <div className="font-mono text-slate-300 font-bold mt-1">{currentInvoice.number}</div>
                   </div>
                   <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                    <div className="text-[10px] text-slate-500 uppercase font-mono">Neto Gravado + IVA</div>
+                    <div className="text-[10px] text-slate-500 uppercase font-mono">
+                      {isEs ? 'Neto Gravado + IVA' : 'Net Amount + VAT'}
+                    </div>
                     <div className="font-mono text-slate-300 font-bold mt-1">{currentInvoice.neto} + {currentInvoice.iva}</div>
                   </div>
                   <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                    <div className="text-[10px] text-slate-500 uppercase font-mono">Monto Total</div>
+                    <div className="text-[10px] text-slate-500 uppercase font-mono">
+                      {isEs ? 'Monto Total' : 'Total Amount'}
+                    </div>
                     <div className="font-mono text-emerald-400 font-bold text-sm mt-1">{currentInvoice.amount}</div>
                   </div>
                   <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                    <div className="text-[10px] text-slate-500 uppercase font-mono">Confianza OCR & Auditoría</div>
+                    <div className="text-[10px] text-slate-500 uppercase font-mono">
+                      {isEs ? 'Confianza OCR & Auditoría' : 'OCR Confidence & Audit'}
+                    </div>
                     <div className="text-[11px] font-mono text-emerald-300 font-bold mt-1 flex items-center gap-1">
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                       <span>{currentInvoice.confidence} — OK</span>
