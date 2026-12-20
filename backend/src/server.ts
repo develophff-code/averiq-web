@@ -8,7 +8,7 @@ import dotenv from 'dotenv';
 import { z } from 'zod';
 import { db, checkDbConnection } from './db.js';
 import { PostgresRateLimitStore } from './rateLimit.js';
-import { sendLeadNotification } from './mailer.js';
+import { sendLeadNotification, dispatchLeadEmails } from './mailer.js';
 import { generateAveriqChatReply, generateAssistantReply } from './ai.js';
 
 dotenv.config();
@@ -165,8 +165,8 @@ app.post('/api/contact', contactLimiter, async (req: Request, res: Response, nex
       }
     });
 
-    // Complete the notification attempt before the function returns.
-    await sendLeadNotification(validatedData);
+    // Complete both internal notification and visitor confirmation before the function returns.
+    await dispatchLeadEmails(validatedData);
 
     res.status(201).json({
       success: true,
@@ -306,7 +306,7 @@ app.post('/api/ai/assistant', aiLimiter, aiDailyLimiter, async (req: Request, re
         // Notify and show confirmation only if the user provided new contact details
         if (hasNewEmail || hasNewPhone) {
           leadCapturedForResponse = true;
-          await sendLeadNotification({
+          const updatedLeadPayload = {
             fullName: mergedFullName,
             email: mergedEmail,
             phone: mergedPhone,
@@ -315,7 +315,13 @@ app.post('/api/ai/assistant', aiLimiter, aiDailyLimiter, async (req: Request, re
             message: formattedMessage,
             locale,
             source: 'chat_assistant'
-          });
+          };
+          // Only send visitor auto-reply if a real email was newly provided/updated
+          if (hasNewEmail) {
+            await dispatchLeadEmails(updatedLeadPayload);
+          } else {
+            await sendLeadNotification(updatedLeadPayload);
+          }
         }
       } else {
         const leadPayload = {
@@ -346,7 +352,7 @@ app.post('/api/ai/assistant', aiLimiter, aiDailyLimiter, async (req: Request, re
 
         // A captured lead is confirmed only after PostgreSQL accepts it.
         leadCapturedForResponse = true;
-        await sendLeadNotification(leadPayload);
+        await dispatchLeadEmails(leadPayload);
       }
     }
 
