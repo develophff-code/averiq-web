@@ -12,6 +12,7 @@ import {
   Clock
 } from 'lucide-react';
 import { InstagramIcon, FacebookIcon } from './SocialIcons';
+import { SITE_CONTACT, buildWhatsAppUrl } from '../config/site';
 
 export const Hero: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -22,7 +23,7 @@ export const Hero: React.FC = () => {
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const whatsappUrl = "https://wa.me/5492643163414?text=" + encodeURIComponent(
+  const whatsappUrl = buildWhatsAppUrl(
     isEs 
       ? "Hola Averiq! Me interesa conocer más sobre sus soluciones de software e Inteligencia Artificial." 
       : "Hello Averiq! I would like to learn more about your software and AI solutions."
@@ -114,7 +115,7 @@ export const Hero: React.FC = () => {
 
                   {/* Instagram */}
                   <a
-                    href="https://www.instagram.com/averiqsj.ai"
+                    href={SITE_CONTACT.instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700/80 hover:border-pink-500/60 hover:bg-pink-950/30 text-slate-300 hover:text-pink-400 text-xs font-medium transition-all group"
@@ -126,7 +127,7 @@ export const Hero: React.FC = () => {
 
                   {/* Facebook */}
                   <a
-                    href="https://www.facebook.com/averiqsj"
+                    href={SITE_CONTACT.facebookUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700/80 hover:border-blue-500/60 hover:bg-blue-950/30 text-slate-300 hover:text-blue-400 text-xs font-medium transition-all group"

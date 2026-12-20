@@ -235,47 +235,127 @@ app.post('/api/ai/assistant', aiLimiter, aiDailyLimiter, async (req: Request, re
 
     const result = await generateAssistantReply(message, history, locale);
 
+    let leadCapturedForResponse = false;
+
     // If the assistant autonomously captured a lead during the conversation
     if (result.leadCaptured && result.leadData) {
-      const leadPayload = {
-        fullName: result.leadData.fullName || 'Prospecto Web (Asistente)',
-        email: result.leadData.email || `${sessionId || Date.now()}@chat.lead`,
-        phone: result.leadData.phone || null,
-        company: result.leadData.company || null,
-        serviceInterest: result.leadData.serviceInterest || 'saas_custom',
-        message: `[Captura Autónoma Chatbot]: "${message}"\n\nÚltimos mensajes de la sesión:\n${history.slice(-4).map(h => `${h.sender.toUpperCase()}: ${h.text}`).join('\n')}`,
-        locale,
-        source: 'chat_assistant',
-        metadata: {
-          sessionId,
-          chatSnippet: history.slice(-4)
-        }
+      const syntheticEmail = `${sessionId || Date.now()}@chat.lead`;
+      const extractedFullName = result.leadData.fullName;
+      const extractedEmail = result.leadData.email;
+      const extractedPhone = result.leadData.phone;
+      const extractedCompany = result.leadData.company;
+      const extractedService = result.leadData.serviceInterest || 'saas_custom';
+
+      const formattedMessage = `[Captura Autónoma Chatbot]: "${message}"\n\nÚltimos mensajes de la sesión:\n${history.slice(-4).map(h => `${h.sender.toUpperCase()}: ${h.text}`).join('\n')}`;
+      const metadataPayload = {
+        sessionId: sessionId || null,
+        chatSnippet: history.slice(-4)
       };
 
-      await db.lead.create({
-        data: {
-          fullName: leadPayload.fullName,
-          email: leadPayload.email,
-          phone: leadPayload.phone,
-          company: leadPayload.company,
-          serviceInterest: mapServiceInterest(leadPayload.serviceInterest),
-          message: leadPayload.message,
-          locale: leadPayload.locale,
-          source: 'chat_assistant',
-          metadata: leadPayload.metadata,
-          ipAddress: clientIp
-        }
-      });
+      const existingLead = sessionId
+        ? await db.lead.findFirst({
+            where: {
+              source: 'chat_assistant',
+              metadata: {
+                path: ['sessionId'],
+                equals: sessionId
+              }
+            },
+            orderBy: { createdAt: 'desc' }
+          })
+        : null;
 
-      // A captured lead is confirmed only after PostgreSQL accepts it.
-      if (result.leadData.email || result.leadData.phone) {
+      if (existingLead) {
+        const existingHasRealEmail = !existingLead.email.toLowerCase().endsWith('@chat.lead');
+        const hasNewEmail = Boolean(
+          extractedEmail &&
+          (!existingHasRealEmail || existingLead.email.toLowerCase() !== extractedEmail.toLowerCase())
+        );
+        const existingPhoneDigits = existingLead.phone?.replace(/\D/g, '') || '';
+        const extractedPhoneDigits = extractedPhone?.replace(/\D/g, '') || '';
+        const hasNewPhone = Boolean(extractedPhone && extractedPhoneDigits !== existingPhoneDigits);
+        const isGenericExistingName =
+          existingLead.fullName === 'Prospecto Web (Asistente)' ||
+          existingLead.fullName === 'Usuario Web (Chat)';
+
+        const mergedFullName =
+          extractedFullName && (isGenericExistingName || extractedFullName !== existingLead.fullName)
+            ? extractedFullName
+            : existingLead.fullName;
+        const mergedEmail = hasNewEmail && extractedEmail ? extractedEmail : existingLead.email;
+        const mergedPhone = hasNewPhone && extractedPhone ? extractedPhone : existingLead.phone;
+        const mergedCompany = extractedCompany || existingLead.company;
+        const mergedServiceKey =
+          extractedService !== 'saas_custom'
+            ? extractedService
+            : existingLead.serviceInterest.toLowerCase();
+
+        await db.lead.update({
+          where: { id: existingLead.id },
+          data: {
+            fullName: mergedFullName,
+            email: mergedEmail,
+            phone: mergedPhone,
+            company: mergedCompany,
+            serviceInterest: mapServiceInterest(mergedServiceKey),
+            message: formattedMessage,
+            metadata: metadataPayload
+          }
+        });
+
+        // Notify and show confirmation only if the user provided new contact details
+        if (hasNewEmail || hasNewPhone) {
+          leadCapturedForResponse = true;
+          await sendLeadNotification({
+            fullName: mergedFullName,
+            email: mergedEmail,
+            phone: mergedPhone,
+            company: mergedCompany,
+            serviceInterest: mergedServiceKey,
+            message: formattedMessage,
+            locale,
+            source: 'chat_assistant'
+          });
+        }
+      } else {
+        const leadPayload = {
+          fullName: extractedFullName || 'Prospecto Web (Asistente)',
+          email: extractedEmail || syntheticEmail,
+          phone: extractedPhone || null,
+          company: extractedCompany || null,
+          serviceInterest: extractedService,
+          message: formattedMessage,
+          locale,
+          source: 'chat_assistant'
+        };
+
+        await db.lead.create({
+          data: {
+            fullName: leadPayload.fullName,
+            email: leadPayload.email,
+            phone: leadPayload.phone,
+            company: leadPayload.company,
+            serviceInterest: mapServiceInterest(leadPayload.serviceInterest),
+            message: leadPayload.message,
+            locale: leadPayload.locale,
+            source: 'chat_assistant',
+            metadata: metadataPayload,
+            ipAddress: clientIp
+          }
+        });
+
+        // A captured lead is confirmed only after PostgreSQL accepts it.
+        leadCapturedForResponse = true;
         await sendLeadNotification(leadPayload);
       }
     }
 
     res.json({
       success: true,
-      data: result
+      data: {
+        ...result,
+        leadCaptured: leadCapturedForResponse
+      }
     });
   } catch (error) {
     if (error instanceof z.ZodError) {

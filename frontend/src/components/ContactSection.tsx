@@ -9,8 +9,19 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { InstagramIcon, FacebookIcon } from './SocialIcons';
+import { SITE_CONTACT, buildWhatsAppUrl } from '../config/site';
 
-export const ContactSection: React.FC = () => {
+interface ContactSectionProps {
+  selectedService?: string;
+  selectionNonce?: number;
+  onServiceChange?: (service: string) => void;
+}
+
+export const ContactSection: React.FC<ContactSectionProps> = ({
+  selectedService = 'chatbot_support',
+  selectionNonce = 0,
+  onServiceChange
+}) => {
   const { t, i18n } = useTranslation();
   const isEs = i18n.language.startsWith('es');
 
@@ -19,15 +30,20 @@ export const ContactSection: React.FC = () => {
     email: '',
     phone: '',
     company: '',
-    serviceInterest: 'chatbot_support',
     message: ''
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submittedAtNonce, setSubmittedAtNonce] = useState<number | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
 
+  const isSubmitted = submittedAtNonce !== null && submittedAtNonce === selectionNonce;
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    if (e.target.name === 'serviceInterest') {
+      onServiceChange?.(e.target.value);
+      return;
+    }
     setFormData(prev => ({
       ...prev,
       [e.target.name]: e.target.value
@@ -45,6 +61,7 @@ export const ContactSection: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
+          serviceInterest: selectedService,
           locale: i18n.language
         })
       });
@@ -55,7 +72,7 @@ export const ContactSection: React.FC = () => {
         throw new Error(data.message || (isEs ? 'Error al procesar la solicitud en el servidor' : 'Server error processing inquiry'));
       }
 
-      setIsSubmitted(true);
+      setSubmittedAtNonce(selectionNonce);
       
       try {
         confetti({
@@ -63,7 +80,7 @@ export const ContactSection: React.FC = () => {
           spread: 70,
           origin: { y: 0.6 }
         });
-      } catch (err) {
+      } catch {
         // ignore confetti errors
       }
 
@@ -82,7 +99,7 @@ export const ContactSection: React.FC = () => {
     }
   };
 
-  const whatsappUrl = "https://wa.me/5492643163414?text=" + encodeURIComponent(
+  const whatsappUrl = buildWhatsAppUrl(
     formData.fullName.trim()
       ? (isEs 
           ? `¡Hola Averiq! Mi nombre es ${formData.fullName.trim()}. Me gustaría consultar sobre sus soluciones de software e Inteligencia Artificial.` 
@@ -147,7 +164,7 @@ export const ContactSection: React.FC = () => {
 
                 {/* Instagram */}
                 <a
-                  href="https://www.instagram.com/averiqsj.ai"
+                  href={SITE_CONTACT.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="p-4 rounded-2xl bg-slate-900/90 border border-pink-500/30 hover:border-pink-400 hover:bg-pink-950/20 transition-all duration-300 flex items-center gap-4 group"
@@ -167,7 +184,7 @@ export const ContactSection: React.FC = () => {
 
                 {/* Facebook */}
                 <a
-                  href="https://www.facebook.com/averiqsj"
+                  href={SITE_CONTACT.facebookUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="p-4 rounded-2xl bg-slate-900/90 border border-blue-500/30 hover:border-blue-400 hover:bg-blue-950/20 transition-all duration-300 flex items-center gap-4 group"
@@ -212,13 +229,13 @@ export const ContactSection: React.FC = () => {
                   </div>
                   <button
                     onClick={() => {
-                      setIsSubmitted(false);
+                      setSubmittedAtNonce(null);
+                      onServiceChange?.('chatbot_support');
                       setFormData({
                         fullName: '',
                         email: '',
                         phone: '',
                         company: '',
-                        serviceInterest: 'chatbot_support',
                         message: ''
                       });
                     }}
@@ -303,7 +320,7 @@ export const ContactSection: React.FC = () => {
                     <select
                       id="service-select"
                       name="serviceInterest"
-                      value={formData.serviceInterest}
+                      value={selectedService}
                       onChange={handleChange}
                       className="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-xs sm:text-sm focus:outline-none focus:border-cyan-400 transition"
                     >

@@ -5,6 +5,7 @@ import {
   X, 
   Send
 } from 'lucide-react';
+import { buildWhatsAppUrl } from '../config/site';
 
 interface ChatMessage {
   sender: 'bot' | 'user';
@@ -122,7 +123,10 @@ export const LiveChatWidget: React.FC = () => {
   };
 
   const handleWhatsAppRedirect = () => {
-    window.open("https://wa.me/5492645859829?text=" + encodeURIComponent("Hola Averiq! Vengo del asistente del sitio web y me gustaría hablar con un asesor."), "_blank");
+    const message = isEs
+      ? "Hola Averiq! Vengo del asistente del sitio web y me gustaría hablar con un asesor."
+      : "Hello Averiq! I'm reaching out from the website assistant and would like to speak with an advisor.";
+    window.open(buildWhatsAppUrl(message), "_blank", "noopener,noreferrer");
   };
 
   return (

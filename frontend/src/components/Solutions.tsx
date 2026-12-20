@@ -15,18 +15,18 @@ import {
   Receipt
 } from 'lucide-react';
 
-export const Solutions: React.FC = () => {
+interface SolutionsProps {
+  onSelectService?: (serviceKey: string) => void;
+}
+
+export const Solutions: React.FC<SolutionsProps> = ({ onSelectService }) => {
   const { t, i18n } = useTranslation();
 
   const scrollToContactWithService = (serviceKey: string) => {
+    onSelectService?.(serviceKey);
     const el = document.getElementById('contacto');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
-      const select = document.getElementById('service-select') as HTMLSelectElement;
-      if (select) {
-        select.value = serviceKey;
-        select.dispatchEvent(new Event('change', { bubbles: true }));
-      }
     }
   };
 

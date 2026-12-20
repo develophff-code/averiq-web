@@ -6,6 +6,7 @@ import {
   ArrowUp
 } from 'lucide-react';
 import { InstagramIcon, FacebookIcon } from './SocialIcons';
+import { SITE_CONTACT, buildWhatsAppUrl } from '../config/site';
 import averiqLogo from '../assets/averiq_logo_extendido.jpg';
 
 export const Footer: React.FC = () => {
@@ -42,7 +43,7 @@ export const Footer: React.FC = () => {
             {/* Social Links */}
             <div className="flex items-center gap-3 pt-2">
               <a 
-                href="https://wa.me/5492643163414" 
+                href={buildWhatsAppUrl()} 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:border-emerald-500/50 transition"
@@ -51,7 +52,7 @@ export const Footer: React.FC = () => {
                 <MessageSquare className="w-4 h-4" />
               </a>
               <a 
-                href="https://www.instagram.com/averiqsj.ai" 
+                href={SITE_CONTACT.instagramUrl} 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-pink-400 hover:border-pink-500/50 transition"
@@ -60,7 +61,7 @@ export const Footer: React.FC = () => {
                 <InstagramIcon className="w-4 h-4" />
               </a>
               <a 
-                href="https://www.facebook.com/averiqsj" 
+                href={SITE_CONTACT.facebookUrl} 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-blue-400 hover:border-blue-500/50 transition"

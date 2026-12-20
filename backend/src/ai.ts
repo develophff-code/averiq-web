@@ -50,25 +50,113 @@ Directrices de Conversación:
 - Respuestas breves y fáciles de leer en dispositivos móviles (máximo 2 párrafos).
 - Cuando el usuario manifieste interés en precios, contratar, pedir una demo o hablar con un especialista, invítalo amablemente a compartir su correo, WhatsApp o nombre para que el equipo lo contacte de inmediato.
 - Si el usuario comparte datos de contacto (email o teléfono), confírmale calurosamente que el equipo de Averiq se comunicará a la brevedad.
-- Si detectas que el usuario proporcionó un email o teléfono de contacto, agrega al final de tu mensaje el siguiente bloque exacto:
-<!--LEAD_CAPTURE:{"fullName":"Nombre del usuario","email":"correo o null","phone":"telefono o null","company":"empresa o null","serviceInterest":"saas_custom"}-->
+- Si en su último mensaje el usuario proporcionó un email o teléfono de contacto, agrega al final de tu mensaje el siguiente bloque exacto usando JSON válido (usa null sin comillas cuando falte un dato; para serviceInterest usa uno de: chatbot_support, chatbot_sales, pos, accounts_payable, clinics, consulting, saas_custom, other):
+<!--LEAD_CAPTURE:{"fullName":null,"email":null,"phone":null,"company":null,"serviceInterest":"saas_custom"}-->
+- NO agregues el bloque LEAD_CAPTURE si el usuario ya había compartido sus datos en un turno anterior y no agregó nuevos datos de contacto en el último mensaje.
 `;
+
+const PLACEHOLDER_VALUES = new Set([
+  'null',
+  'undefined',
+  'none',
+  'n/a',
+  'na',
+  'ninguno',
+  'ninguna',
+  'desconocido',
+  'desconocida',
+  'no especificado',
+  'no especificada',
+  'no proporcionado',
+  'no proporcionada',
+  'nombre del usuario',
+  'correo o null',
+  'telefono o null',
+  'teléfono o null',
+  'empresa o null'
+]);
+
+const EMAIL_EXACT_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+const EMAIL_INLINE_REGEX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+const PHONE_CHARS_ONLY_REGEX = /^[\d\s+\-().]+$/;
+const CUIT_REGEX = /\b(?:20|23|24|27|30|33|34)-\d{7,8}-\d\b/g;
+const DATE_REGEX = /\b(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{2,4})\b/g;
+const CURRENCY_REGEX = /(?:USD|ARS|EUR|\$|€)\s*\d[\d.,\s]*/gi;
+const PHONE_CANDIDATE_REGEX = /(?<!\d)(?:\+\d{1,3}[\s.-]?)?(?:\(?\d{1,4}\)?[\s.-]?){2,5}\d{2,4}(?!\d)/g;
+
+export function cleanOptionalString(value: unknown, maxLength: number): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  if (PLACEHOLDER_VALUES.has(trimmed.toLowerCase())) return undefined;
+  return trimmed.slice(0, maxLength);
+}
+
+export function normalizeEmail(value: unknown): string | undefined {
+  const cleaned = cleanOptionalString(value, 254);
+  if (!cleaned) return undefined;
+  if (!EMAIL_EXACT_REGEX.test(cleaned)) return undefined;
+  if (cleaned.toLowerCase().endsWith('@chat.lead')) return undefined;
+  return cleaned;
+}
+
+export function normalizePhone(value: unknown): string | undefined {
+  const cleaned = cleanOptionalString(value, 30);
+  if (!cleaned) return undefined;
+  if (!PHONE_CHARS_ONLY_REGEX.test(cleaned)) return undefined;
+  if (/^(?:20|23|24|27|30|33|34)-\d{7,8}-\d$/.test(cleaned)) return undefined;
+  if (/^\d{4}[-/]\d{2}[-/]\d{2}$/.test(cleaned)) return undefined;
+  if (/^000\d-/.test(cleaned)) return undefined;
+
+  const digits = cleaned.replace(/\D/g, '');
+  if (digits.length < 8 || digits.length > 15) return undefined;
+
+  // Bare numbers without separators/+ must look like a real phone (10-15 digits)
+  const hasFormatting = /[+\s\-().]/.test(cleaned);
+  if (!hasFormatting && digits.length < 10) return undefined;
+
+  return cleaned;
+}
+
+export function extractContactFromMessage(userMessage: string): { email?: string; phone?: string } {
+  const emailMatch = userMessage.match(EMAIL_INLINE_REGEX);
+  const email = emailMatch ? normalizeEmail(emailMatch[0]) : undefined;
+
+  const scrubbedForPhone = userMessage
+    .replace(EMAIL_INLINE_REGEX, ' ')
+    .replace(CUIT_REGEX, ' ')
+    .replace(DATE_REGEX, ' ')
+    .replace(CURRENCY_REGEX, ' ');
+
+  let phone: string | undefined;
+  for (const match of scrubbedForPhone.matchAll(PHONE_CANDIDATE_REGEX)) {
+    const candidate = normalizePhone(match[0]);
+    if (candidate) {
+      phone = candidate;
+      break;
+    }
+  }
+
+  return { email, phone };
+}
 
 export interface ChatHistoryItem {
   sender: 'user' | 'bot';
   text: string;
 }
 
+export interface AssistantLeadData {
+  fullName?: string;
+  email?: string;
+  phone?: string;
+  company?: string;
+  serviceInterest?: string;
+}
+
 export interface AssistantResponse {
   reply: string;
   leadCaptured: boolean;
-  leadData?: {
-    fullName: string;
-    email?: string;
-    phone?: string;
-    company?: string;
-    serviceInterest?: string;
-  };
+  leadData?: AssistantLeadData;
   modelUsed: string;
   latencyMs: number;
 }
@@ -137,12 +225,27 @@ export async function generateAssistantReply(
 ): Promise<AssistantResponse> {
   const startTime = Date.now();
   const ai = getAiClient();
+  const directContact = extractContactFromMessage(userMessage);
+
+  const buildFallbackLead = (): { leadCaptured: boolean; leadData?: AssistantLeadData } => {
+    if (!directContact.email && !directContact.phone) {
+      return { leadCaptured: false };
+    }
+    return {
+      leadCaptured: true,
+      leadData: {
+        email: directContact.email,
+        phone: directContact.phone,
+        serviceInterest: 'saas_custom'
+      }
+    };
+  };
 
   if (!ai) {
     const fallback = locale === 'en'
       ? "Hello! I can guide you through our SaaS, Chatbots, and AI solutions. Feel free to contact our team via WhatsApp or the form below."
       : "¡Hola! Puedo orientarte sobre nuestros Chatbots, POS, Turnos médicos y Consultoría de IA. También podés hablar directamente con un asesor por WhatsApp.";
-    return { reply: fallback, leadCaptured: false, modelUsed: 'fallback-static', latencyMs: Date.now() - startTime };
+    return { reply: fallback, ...buildFallbackLead(), modelUsed: 'fallback-static', latencyMs: Date.now() - startTime };
   }
 
   const candidateModels = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest'];
@@ -170,37 +273,40 @@ export async function generateAssistantReply(
       });
 
       let rawReply = response.text || "";
-      let leadCaptured = false;
-      let leadData: any = undefined;
+      let parsedLead: AssistantLeadData | undefined;
 
       // Extract <!--LEAD_CAPTURE:...--> if present
       const leadMatch = rawReply.match(/<!--LEAD_CAPTURE:(\{.*?\})-->/s);
       if (leadMatch) {
+        // Always strip the hidden marker from the user-facing text
+        rawReply = rawReply.replace(leadMatch[0], '').trim();
         try {
-          leadData = JSON.parse(leadMatch[1]);
-          leadCaptured = Boolean(leadData.email || leadData.phone);
-          // Remove the tag from the user-facing text
-          rawReply = rawReply.replace(leadMatch[0], '').trim();
+          const rawJson = JSON.parse(leadMatch[1]) as Record<string, unknown>;
+          parsedLead = {
+            fullName: cleanOptionalString(rawJson.fullName, 100),
+            email: normalizeEmail(rawJson.email),
+            phone: normalizePhone(rawJson.phone),
+            company: cleanOptionalString(rawJson.company, 100),
+            serviceInterest: cleanOptionalString(rawJson.serviceInterest, 50)
+          };
         } catch (parseErr) {
           console.warn('[Assistant Lead Parse Error]', parseErr);
         }
       }
 
-      // Regex fallback: check if user message contains an email or phone number
-      if (!leadCaptured) {
-        const emailMatch = userMessage.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-        const phoneMatch = userMessage.match(/(?:\+?\d{1,3}[-.\s]?)?\(?\d{2,4}\)?[-.\s]?\d{3,4}[-.\s]?\d{3,4}/);
-        
-        if (emailMatch || phoneMatch) {
-          leadCaptured = true;
-          leadData = {
-            fullName: 'Usuario Web (Chat)',
-            email: emailMatch ? emailMatch[0] : undefined,
-            phone: phoneMatch ? phoneMatch[0] : undefined,
-            serviceInterest: 'saas_custom'
-          };
-        }
-      }
+      // Merge Gemini-extracted fields with direct regex extraction from the current message
+      const mergedEmail = parsedLead?.email || directContact.email;
+      const mergedPhone = parsedLead?.phone || directContact.phone;
+      const leadCaptured = Boolean(mergedEmail || mergedPhone);
+      const leadData: AssistantLeadData | undefined = leadCaptured
+        ? {
+            fullName: parsedLead?.fullName,
+            email: mergedEmail,
+            phone: mergedPhone,
+            company: parsedLead?.company,
+            serviceInterest: parsedLead?.serviceInterest || 'saas_custom'
+          }
+        : undefined;
 
       const latencyMs = Date.now() - startTime;
       return {
@@ -220,7 +326,7 @@ export async function generateAssistantReply(
     reply: locale === 'en'
       ? "I can connect you with an Averiq specialist right away via WhatsApp or our contact form."
       : "Puedo conectarte de inmediato con un especialista de Averiq por WhatsApp o a través de nuestro formulario.",
-    leadCaptured: false,
+    ...buildFallbackLead(),
     modelUsed: 'fallback-safe',
     latencyMs
   };
