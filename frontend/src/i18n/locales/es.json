@@ -58,6 +58,12 @@
         "desc": "Organización integral para profesionales y centros de salud. Control inteligente de turnos, recordatorios automatizados y validación de cobertura.",
         "bullets": ["Agenda online autogestionable", "Recordatorios preventivos por WhatsApp", "Gestión de obras sociales y fichas de pacientes"]
       },
+      "barbershops": {
+        "tag": "BELLEZA & SERVICIOS",
+        "title": "Barberías: Turnos y Administración de Peluqueros",
+        "desc": "Plataforma integral para barberías y peluquerías. Agenda por profesional, comisiones automáticas, caja diaria y recordatorios de turnos sin ausencias.",
+        "bullets": ["Reserva online eligiendo barbero y servicio", "Liquidación automática de comisiones por peluquero", "Control de caja, stock de insumos y recordatorios WhatsApp"]
+      },
       "ai_consulting": {
         "tag": "ESTRATEGIA & ENTERPRISE",
         "title": "Consultoría e Integración de IA",
@@ -125,7 +131,8 @@
         "pos": "POS para Pequeños Negocios",
         "accounts_payable": "Cuentas a Pagar a Proveedores",
         "clinics": "Consultorios: Turnos & Obras Sociales",
-        "consulting": "Consultoría de Soluciones de AI",
+        "barbershops": "Barberías: Turnos & Administración de Peluqueros",
+        "consulting": "Consultoría en IA Privada (On-Premise)",
         "saas_custom": "Desarrollo SaaS a Medida",
         "other": "Otra consulta general"
       },

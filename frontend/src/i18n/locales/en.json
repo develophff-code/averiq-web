@@ -58,6 +58,12 @@
         "desc": "End-to-end organization for healthcare professionals and medical centers. Smart appointment scheduling, WhatsApp reminders, and insurance validation.",
         "bullets": ["Self-service online booking portal", "Automated WhatsApp appointment alerts", "Insurance coverage & patient records"]
       },
+      "barbershops": {
+        "tag": "GROOMING & SERVICES",
+        "title": "Barbershops: Scheduling & Barber Management",
+        "desc": "All-in-one platform for barbershops and salons. Per-barber scheduling, automatic commission calculation, daily cash register, and no-show reminders.",
+        "bullets": ["Online booking by barber and service", "Automatic commission tracking per barber", "Daily cash flow, supplies inventory & WhatsApp alerts"]
+      },
       "ai_consulting": {
         "tag": "STRATEGY & ENTERPRISE",
         "title": "Enterprise AI Strategy & Integration",
@@ -125,7 +131,8 @@
         "pos": "Small Business POS",
         "accounts_payable": "Accounts Payable & Suppliers",
         "clinics": "Clinics: Appointments & Insurance",
-        "consulting": "Enterprise AI Consulting",
+        "barbershops": "Barbershops: Scheduling & Staff Management",
+        "consulting": "Private AI Consulting (On-Premise)",
         "saas_custom": "Custom Niche SaaS",
         "other": "General Inquiry"
       },

@@ -8,7 +8,8 @@ const serviceLabels = new Map([
   ['pos', { es: 'POS para Pequeños Negocios', en: 'Small Business POS' }],
   ['accounts_payable', { es: 'Cuentas a Pagar a Proveedores', en: 'Accounts Payable & Suppliers' }],
   ['clinics', { es: 'Consultorios: Turnos & Obras Sociales', en: 'Clinics: Appointments & Insurance' }],
-  ['consulting', { es: 'Consultoría de Soluciones de AI', en: 'Enterprise AI Consulting' }],
+  ['barbershops', { es: 'Gestión de Barberías (Turnos & Peluqueros)', en: 'Barbershop Management & Scheduling' }],
+  ['consulting', { es: 'Consultoría en IA Privada (On-Premise)', en: 'Private AI Consulting (On-Premise)' }],
   ['saas_custom', { es: 'Desarrollo SaaS a Medida', en: 'Custom Niche SaaS' }],
   ['other', generalInquiryLabels]
 ]);
@@ -60,6 +61,7 @@ export interface LeadEmailPayload {
   message: string;
   locale: string;
   source?: string;
+  metadata?: Record<string, unknown> | null;
 }
 
 export async function sendLeadNotification(payload: LeadEmailPayload): Promise<void> {
@@ -83,6 +85,22 @@ export async function sendLeadNotification(payload: LeadEmailPayload): Promise<v
     const safeEmail = escapeHtml(payload.email.trim());
     const safePhone = escapeHtml(payload.phone || 'No especificado');
     const safeCompany = escapeHtml(payload.company || 'No especificada');
+    const rawRole = typeof payload.metadata?.role === 'string' ? payload.metadata.role.trim() : '';
+    const rawIndustry = typeof payload.metadata?.industry === 'string' ? payload.metadata.industry.trim() : '';
+    const roleRowHtml = rawRole
+      ? `
+              <tr style="border-bottom: 1px solid #1E293B;">
+                <td style="padding: 10px 0; color: #94A3B8; font-size: 13px;">Cargo:</td>
+                <td style="padding: 10px 0; color: #FFFFFF; font-size: 14px;">${escapeHtml(rawRole)}</td>
+              </tr>`
+      : '';
+    const industryRowHtml = rawIndustry
+      ? `
+              <tr style="border-bottom: 1px solid #1E293B;">
+                <td style="padding: 10px 0; color: #94A3B8; font-size: 13px;">Rubro:</td>
+                <td style="padding: 10px 0; color: #FFFFFF; font-size: 14px;">${escapeHtml(rawIndustry)}</td>
+              </tr>`
+      : '';
     const safeLocale = escapeHtml(payload.locale);
     const safeMessage = escapeHtml(payload.message);
     const serviceLabelHtml = escapeHtml(serviceLabel);
@@ -126,7 +144,7 @@ export async function sendLeadNotification(payload: LeadEmailPayload): Promise<v
               <tr style="border-bottom: 1px solid #1E293B;">
                 <td style="padding: 10px 0; color: #94A3B8; font-size: 13px;">Empresa:</td>
                 <td style="padding: 10px 0; color: #FFFFFF; font-size: 14px;">${safeCompany}</td>
-              </tr>
+              </tr>${roleRowHtml}${industryRowHtml}
               <tr style="border-bottom: 1px solid #1E293B;">
                 <td style="padding: 10px 0; color: #94A3B8; font-size: 13px;">Solución de Interés:</td>
                 <td style="padding: 10px 0; color: #00D2FF; font-size: 13px; font-weight: bold;">

@@ -1,45 +1,51 @@
-# Averiq — Inteligencia que funciona
+# Averiq — Consultoría en IA Privada (On-Premise) & División SaaS
 
-Plataforma web institucional (`www.averiqsj.com`), simulador interactivo y API con Inteligencia Artificial real para **Averiq** (desarrollo SaaS a medida, agentes conversacionales de IA y automatización operativa), desplegada en **Vercel + Neon PostgreSQL**.
+Sitio web institucional (`www.averiqsj.com`) y API de **Averiq**, desplegados en **Vercel + Neon PostgreSQL**.
+
+La plataforma separa claramente las dos unidades de negocio:
+1. **Home (`/`) — Actividad Principal:** **Consultoría en Inteligencia Artificial Privada (On-Premise)** orientada a empresas en San Juan y Cuyo (Minería, Salud, Estudios Jurídicos/Contables/Escribanías y Agroindustria), con enfoque en Análisis de Sistemas, soberanía total de datos y metodología en 4 etapas.
+2. **División Productos SaaS (`/productos-saas`):** catálogo dedicado de plataformas por suscripción para comercios y profesionales independientes (Chatbots de Atención y Ventas, POS para Pequeños Negocios, Cuentas a Pagar y Proveedores, Consultorios: Turnos y Obras Sociales, y Gestión de Barberías) junto al simulador interactivo.
 
 ---
 
 ## 🌟 Características Principales
 
-### 1. 🎨 Diseño Visual Anti-Genérico (Tech-Editorial)
-- Paleta profunda de grafito y cian eléctrico (`#080C14` / `#00D2FF`).
-- Tipografías *Plus Jakarta Sans* y *JetBrains Mono*.
-- Bento Grid interactivo, diseño responsive y assets optimizados (logo WebP de ~11 KB).
+### 1. 🏢 Home Corporativa B2B (`/`) — IA Privada On-Premise
+- **Estética ejecutiva sobria** en azul marino/grafito (`#060B14`) optimizada para legibilidad y confianza B2B.
+- **Hero On-Premise** con diagrama de arquitectura local (cero fuga de datos, cumplimiento Ley 25.326, sin licencias por usuario).
+- **El Problema (`#problema`):** Shadow AI, costos impredecibles en dólares y tecnología sin foco de negocio.
+- **Metodología en 4 Etapas (`#metodologia`):** destacando la **Etapa 01 — Diagnóstico y Hoja de Ruta (1 a 2 semanas)** con badge *"Bonificable al avanzar al Piloto"*.
+- **Sectores y Casos de Uso (`#sectores`):** Minería y Proveedores Mineros, Salud, Estudios Jurídicos/Contables/Escribanías y Agroindustria.
+- **Enfoque Averiq:** *"Análisis de Sistemas primero. Tecnología después."*
+- **Bloque secundario de División Productos SaaS:** acceso compacto hacia `/productos-saas`.
+- **Formulario ejecutivo (`#contacto`):** captura **Nombre, Empresa, Cargo, Rubro, Email, Teléfono/WhatsApp y Consulta** (enviando `Cargo` y `Rubro` en `metadata` y en los correos de Resend).
 
-### 2. ⚡ Integración de Inteligencia Artificial Real (Google Gemini)
-- **Google GenAI SDK (`@google/genai`)** con cadena de fallbacks inteligentes (`gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-flash-latest`).
-- **System Prompt Técnico Especializado:** respuestas pragmáticas sobre arquitecturas (React, TypeScript, Node.js, PostgreSQL, APIs REST, RAG y WhatsApp Business API).
-- Rate limiting distribuido en PostgreSQL (tabla `rate_limits`) compatible con Vercel Serverless y presupuesto diario configurable (`AI_DAILY_LIMIT`).
+### 2. 🧩 Página Dedicada `/productos-saas` + Simulador Interactivo
+- **Catálogo SaaS completo:** Chatbot de Atención 24/7, Chatbot de Ventas y Calificación, POS para Pequeños Negocios, Cuentas a Pagar & Proveedores, Consultorios Médicos & Obras Sociales y **Barberías: Turnos y Administración de Peluqueros**.
+- **Playground interactivo bilingüe (ES/EN)** con 4 pestañas funcionales:
+  1. **Chatbot de Soporte & Ventas:** conectado en tiempo real a Gemini con medición de latencia (`ms`).
+  2. **Smart POS Express:** catálogo interactivo, cupón de descuento (`AVERIQ10`), métodos de cobro y ticket digital.
+  3. **Consultorios Médicos & Obras Sociales:** médicos por especialidad, validación de coberturas y reserva de turnos.
+  4. **FinOps OCR (Cuentas a Pagar):** presets de comprobantes con desglose Neto + IVA 21% y nivel de confianza OCR.
+- **Enrutamiento SPA en Vercel:** `frontend/vercel.json` conserva `/api/*` hacia el backend y redirige rutas frontend (como `/productos-saas`) a `/index.html`.
 
-### 3. 🤖 Averiq Interactive Support Agent (Simulador Principal)
-Playground interactivo bilingüe (ES/EN) con 4 pestañas funcionales:
-1. **Chatbot de Soporte & Ventas:** conectado en tiempo real a Gemini con medición de latencia (`ms`).
-2. **Smart POS Express:** catálogo interactivo, cupón de descuento (`AVERIQ10`), métodos de cobro y ticket digital.
-3. **Consultorios Médicos & Obras Sociales:** médicos por especialidad, validación de coberturas y reserva de turnos.
-4. **FinOps OCR (Cuentas a Pagar):** presets de comprobantes con desglose Neto + IVA 21% y nivel de confianza OCR.
-
-### 4. 💬 Averiq Assistant Flotante con Captura Autónoma de Leads
-- Widget flotante con memoria de sesión (`sessionId`).
-- **Captura Autónoma y Deduplicada:** extrae nombre, email, teléfono o empresa (vía Gemini + respaldo regex sanitizado), registra o actualiza el prospecto en Neon (`source: 'chat_assistant'`) evitando duplicados dentro de la misma sesión.
+### 3. 💬 Averiq Assistant Flotante con Captura Autónoma de Leads
+- Widget flotante con memoria de sesión (`sessionId`) alineado con ambas unidades de negocio.
+- **Captura Autónoma y Deduplicada:** extrae nombre, email, teléfono o empresa (vía Gemini + respaldo regex sanitizado) y registra o actualiza el prospecto en Neon (`source: 'chat_assistant'`) evitando duplicados dentro de la misma sesión.
 - **Escalación a WhatsApp:** derivación directa al número oficial (`5492643163414`).
 
-### 5. 📧 Notificaciones y Respuesta Automática por Correo (Resend API)
+### 4. 📧 Notificaciones y Respuesta Automática por Correo (Resend API)
 - Integración oficial con **Resend** usando `averiqsj.com` verificado.
 - Envío en paralelo de:
-  - **Notificación interna** a `NOTIFY_EMAIL` con origen del lead (*Formulario de Contacto* o *Asistente IA*), datos escapados y `replyTo` directo cuando existe email real.
-  - **Confirmación automática al lead** (bilingüe ES/EN) avisando que la consulta fue recibida y que el equipo se comunicará dentro de las próximas 24 horas para coordinar una entrevista virtual (se activa automáticamente al usar un dominio propio en `EMAIL_FROM`).
+  - **Notificación interna** a `NOTIFY_EMAIL` con origen del lead, **Cargo**, **Rubro**, datos escapados en HTML y `replyTo` directo cuando existe email real.
+  - **Confirmación automática al lead** (bilingüe ES/EN) confirmando la recepción y respuesta en 24 horas para coordinar entrevista virtual (se activa automáticamente cuando `EMAIL_FROM` usa dominio propio verificado).
 
-### 6. 🌐 Multilingüe Completo (ES / EN) & Documentos Legales
-- Soporte multilingüe completo gestionado con `i18next`, incluyendo respuestas reactivas en el simulador, chat flotante y modales de **Política de Privacidad** y **Términos de Servicio**.
+### 5. 🌐 Multilingüe (ES / EN) & Documentos Legales
+- Soporte multilingüe completo gestionado con `i18next` y modales de **Política de Privacidad** y **Términos de Servicio** en el footer.
 
-### 7. 🗄️ Base de Datos & Gestión de Leads (Neon PostgreSQL + Prisma)
-- Modelo `Lead` con auditoría completa (`source`, `status`, `notes`, `metadata`, `ipAddress`) y tabla `RateLimit` para control de cuota serverless.
-- Suite REST de administración (`/api/leads/*`) protegida mediante Bearer token (`LEADS_ADMIN_TOKEN`).
+### 6. 🗄️ Base de Datos & Rate Limiting Serverless (Neon PostgreSQL + Prisma)
+- Modelo `Lead` (`source`, `status`, `notes`, `metadata`, `ipAddress`) y tabla `RateLimit` para control de cuota persistente en Vercel Serverless.
+- Suite REST `/api/leads/*` protegida mediante Bearer token (`LEADS_ADMIN_TOKEN`).
 
 ---
 
@@ -49,7 +55,7 @@ Playground interactivo bilingüe (ES/EN) con 4 pestañas funcionales:
 | :--- | :--- | :--- |
 | `GET` | `/api/health` | Estado del servidor y conexión a PostgreSQL |
 | `GET` | `/api/stats` | Información operativa y módulos activos |
-| `POST` | `/api/contact` | Recepción de formulario de contacto, guardado en DB y envío de correos |
+| `POST` | `/api/contact` | Recepción de formularios (IA Privada y SaaS), guardado en DB y envío de correos |
 | `POST` | `/api/ai/simulate-chat` | Consulta de IA para el Simulador Interactivo |
 | `POST` | `/api/ai/assistant` | Consulta de IA para el Asistente Flotante + captura deduplicada de leads |
 | `GET` | `/api/leads/stats` | Métricas y analíticas de prospectos (requiere `LEADS_ADMIN_TOKEN`) |
@@ -108,7 +114,7 @@ cd frontend
 npm install
 npm run dev
 ```
-Frontend corriendo en: **`http://localhost:5173`**
+Frontend corriendo en: **`http://localhost:5173`** (`/` y `/productos-saas`)
 
 ---
 
@@ -119,13 +125,16 @@ averiq-web/
 ├── frontend/                           # React 19 + TypeScript + Vite 8 + Tailwind CSS v4
 │   ├── src/
 │   │   ├── assets/                     # averiq_logo_extendido.webp
-│   │   ├── components/                 # Navbar, Hero, Solutions, InteractiveSimulator, Methodology, ContactSection, Footer, LegalModal, LiveChatWidget, SocialIcons
+│   │   ├── components/                 # Navbar, Hero, ProblemSection, Methodology, SectorsSection, AuthoritySection, SaasDivisionBanner, Solutions, InteractiveSimulator, ContactSection, Footer, LegalModal, LiveChatWidget, SocialIcons
 │   │   ├── config/site.ts              # WhatsApp y redes centralizadas
 │   │   ├── i18n/                       # Diccionarios ES / EN
+│   │   ├── pages/SaasProductsPage.tsx  # Página dedicada /productos-saas
+│   │   ├── router.tsx                  # RouterProvider y AppLink (History API)
+│   │   ├── routerContext.ts            # Contexto y hook useRouter
 │   │   ├── App.tsx
 │   │   └── main.tsx
 │   ├── public/logo.svg                 # Favicon vectorial
-│   ├── vercel.json                     # Rewrites /api/* hacia el backend en Vercel
+│   ├── vercel.json                     # Rewrites /api/* -> backend y SPA fallback -> /index.html
 │   └── vite.config.ts                  # Proxy local /api -> :5000
 ├── backend/                            # Node.js + Express + TypeScript + Prisma (Vercel Serverless)
 │   ├── src/
@@ -133,7 +142,7 @@ averiq-web/
 │   │   ├── ai.ts                       # Google Gemini (Simulador + Asistente + extracción sanitizada)
 │   │   ├── db.ts                       # Singleton PrismaClient con PostgreSQL / Neon
 │   │   ├── rateLimit.ts                # Store persistente de rate limiting en PostgreSQL
-│   │   └── mailer.ts                   # Notificación interna y auto-respuesta vía Resend
+│   │   └── mailer.ts                   # Notificación interna (con Cargo/Rubro) y auto-respuesta vía Resend
 │   ├── prisma/
 │   │   ├── schema.prisma               # Modelos Lead y RateLimit
 │   │   └── migrations/
@@ -144,4 +153,4 @@ averiq-web/
 
 ---
 
-*Averiq — Inteligencia que funciona.*
+*Averiq — Consultoría en IA Privada (On-Premise) & División SaaS.*

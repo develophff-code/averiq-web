@@ -107,6 +107,7 @@ function mapServiceInterest(service: string) {
     case 'accounts_payable': return 'ACCOUNTS_PAYABLE';
     case 'clinics': return 'CLINICS';
     case 'consulting': return 'CONSULTING';
+    case 'barbershops': return 'SAAS_CUSTOM';
     case 'saas_custom': return 'SAAS_CUSTOM';
     default: return 'OTHER';
   }

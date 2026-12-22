@@ -6,7 +6,7 @@ import {
   Store, 
   FileText, 
   Stethoscope, 
-  BrainCircuit, 
+  Scissors, 
   Check, 
   ArrowUpRight, 
   Sparkles,
@@ -323,42 +323,44 @@ export const Solutions: React.FC<SolutionsProps> = ({ onSelectService }) => {
             </button>
           </div>
 
-          {/* CARD 6: Consultoría de Soluciones de AI */}
+          {/* CARD 6: Barberías: Turnos y Administración de Peluqueros */}
           <div 
-            className="group relative rounded-3xl glass-panel p-7 border border-slate-800 hover:border-indigo-500/50 transition-all duration-300 flex flex-col justify-between hover:shadow-xl hover:shadow-indigo-500/10"
+            className="group relative rounded-3xl glass-panel p-7 border border-slate-800 hover:border-violet-500/50 transition-all duration-300 flex flex-col justify-between hover:shadow-xl hover:shadow-violet-500/10"
           >
             <div>
               <div className="flex items-center justify-between mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400 group-hover:scale-110 group-hover:bg-indigo-500 group-hover:text-white transition-all duration-300">
-                  <BrainCircuit className="w-6 h-6" />
+                <div className="w-12 h-12 rounded-2xl bg-violet-500/10 border border-violet-500/30 flex items-center justify-center text-violet-400 group-hover:scale-110 group-hover:bg-violet-500 group-hover:text-white transition-all duration-300">
+                  <Scissors className="w-6 h-6" />
                 </div>
-                <span className="text-[10px] font-mono font-bold tracking-wider px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800 text-indigo-300">
-                  {t('solutions.items.ai_consulting.tag')}
+                <span className="text-[10px] font-mono font-bold tracking-wider px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800 text-violet-300">
+                  {t('solutions.items.barbershops.tag')}
                 </span>
               </div>
 
-              <h3 className="text-xl font-bold text-white mb-2 group-hover:text-indigo-300 transition-colors">
-                {t('solutions.items.ai_consulting.title')}
+              <h3 className="text-xl font-bold text-white mb-2 group-hover:text-violet-300 transition-colors">
+                {t('solutions.items.barbershops.title')}
               </h3>
               <p className="text-sm text-slate-400 mb-6 leading-relaxed">
-                {t('solutions.items.ai_consulting.desc')}
+                {t('solutions.items.barbershops.desc')}
               </p>
 
-              {/* Enterprise Feature */}
+              {/* Barbershop Feature */}
               <div className="mb-6 p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 text-xs flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-indigo-400" />
-                  <span className="text-slate-300 font-mono">LLM On-Premise / Cloud</span>
+                  <Scissors className="w-4 h-4 text-violet-400" />
+                  <span className="text-slate-300 font-mono">
+                    {isEs ? 'Agenda & Comisiones: 4 Barberos' : 'Schedule & Payroll: 4 Barbers'}
+                  </span>
                 </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">
-                  {isEs ? '100% Privado' : '100% Private'}
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 font-bold">
+                  {isEs ? 'Caja al día' : 'Live Cash'}
                 </span>
               </div>
 
               <ul className="space-y-2 mb-6 text-xs text-slate-300">
-                {((t('solutions.items.ai_consulting.bullets', { returnObjects: true }) as string[]) || []).map((bullet, idx) => (
+                {((t('solutions.items.barbershops.bullets', { returnObjects: true }) as string[]) || []).map((bullet, idx) => (
                   <li key={idx} className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                    <Check className="w-3.5 h-3.5 text-violet-400 shrink-0" />
                     <span>{bullet}</span>
                   </li>
                 ))}
@@ -366,10 +368,10 @@ export const Solutions: React.FC<SolutionsProps> = ({ onSelectService }) => {
             </div>
 
             <button 
-              onClick={() => scrollToContactWithService('consulting')}
-              className="w-full mt-2 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-indigo-600 hover:text-white border border-slate-700 hover:border-indigo-400 text-xs font-bold text-slate-200 flex items-center justify-center gap-2 transition-all duration-200"
+              onClick={() => scrollToContactWithService('barbershops')}
+              className="w-full mt-2 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-violet-600 hover:text-white border border-slate-700 hover:border-violet-400 text-xs font-bold text-slate-200 flex items-center justify-center gap-2 transition-all duration-200"
             >
-              <span>{isEs ? 'Agendar Consultoría Estratégica' : 'Schedule AI Consulting'}</span>
+              <span>{isEs ? 'Gestionar mi Barbería' : 'Manage My Barbershop'}</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
