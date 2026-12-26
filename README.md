@@ -11,8 +11,9 @@ La plataforma separa claramente las dos unidades de negocio:
 ## 🌟 Características Principales
 
 ### 1. 🏢 Home Corporativa B2B (`/`) — IA Privada On-Premise
-- **Estética ejecutiva sobria** en azul marino/grafito (`#060B14`) optimizada para legibilidad y confianza B2B.
-- **Hero On-Premise** con diagrama de arquitectura local (cero fuga de datos, cumplimiento Ley 25.326, sin licencias por usuario).
+- **Estética ejecutiva premium (Magic UI / Ibelick UI + `motion`):** fondo azul marino profundo (`#060B14`) con grilla arquitectónica con máscara radial (`GridBackground`), tarjetas Bento/Glass (`backdrop-blur-xl`, `border-white/10`) con spotlight interactivo al cursor (`SpotlightCard`), botones shimmer y transiciones suaves con `motion`.
+- **Header glassmorphism** sticky con enlace destacado a `/productos-saas` y CTA de diagnóstico.
+- **Hero On-Premise** con tarjeta interactiva de arquitectura local: flujo vertical animado de datos en circuito cerrado (cian `#06B6D4` → esmeralda `#10B981`), indicador pulsante `Tráfico saliente: 0 KB (Air-gapped)`, cumplimiento Ley 25.326 y cero licencias por usuario.
 - **El Problema (`#problema`):** Shadow AI, costos impredecibles en dólares y tecnología sin foco de negocio.
 - **Metodología en 4 Etapas (`#metodologia`):** destacando la **Etapa 01 — Diagnóstico y Hoja de Ruta (1 a 2 semanas)** con badge *"Bonificable al avanzar al Piloto"*.
 - **Sectores y Casos de Uso (`#sectores`):** Minería y Proveedores Mineros, Salud, Estudios Jurídicos/Contables/Escribanías y Agroindustria.
@@ -122,10 +123,14 @@ Frontend corriendo en: **`http://localhost:5173`** (`/` y `/productos-saas`)
 
 ```text
 averiq-web/
-├── frontend/                           # React 19 + TypeScript + Vite 8 + Tailwind CSS v4
+├── docs/
+│   └── ARQUITECTURA_Y_STACK.md         # Documento técnico de arquitectura y stack
+├── frontend/                           # React 19 + TypeScript + Vite 8 + Tailwind CSS v4 + motion
 │   ├── src/
 │   │   ├── assets/                     # averiq_logo_extendido.webp
-│   │   ├── components/                 # Navbar, Hero, ProblemSection, Methodology, SectorsSection, AuthoritySection, SaasDivisionBanner, Solutions, InteractiveSimulator, ContactSection, Footer, LegalModal, LiveChatWidget, SocialIcons
+│   │   ├── components/
+│   │   │   ├── ui/                     # GridBackground, SpotlightCard, MotionReveal
+│   │   │   └── ...                     # Navbar, Hero, ProblemSection, Methodology, SectorsSection, AuthoritySection, SaasDivisionBanner, Solutions, InteractiveSimulator, ContactSection, Footer, LegalModal, LiveChatWidget, SocialIcons
 │   │   ├── config/site.ts              # WhatsApp y redes centralizadas
 │   │   ├── i18n/                       # Diccionarios ES / EN
 │   │   ├── pages/SaasProductsPage.tsx  # Página dedicada /productos-saas

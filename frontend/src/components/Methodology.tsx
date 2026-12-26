@@ -1,6 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
+import { SpotlightCard } from './ui/SpotlightCard';
+import { MotionReveal } from './ui/MotionReveal';
 
 export const Methodology: React.FC = () => {
   const { i18n } = useTranslation();
@@ -61,16 +63,16 @@ export const Methodology: React.FC = () => {
   return (
     <section
       id="metodologia"
-      className="py-24 bg-[#060B14] border-t border-slate-800/80 relative overflow-hidden"
+      className="py-24 bg-[#060B14] border-t border-white/[0.06] relative overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* Section Header */}
-        <div className="max-w-3xl mb-14 space-y-3">
-          <p className="text-xs font-mono uppercase tracking-widest text-sky-400 font-semibold">
-            {isEs ? 'Metodología en 4 etapas' : '4-Stage Methodology'}
+        <MotionReveal className="max-w-3xl mb-14 space-y-3">
+          <p className="text-xs font-mono uppercase tracking-widest text-cyan-400 font-semibold">
+            {isEs ? '02 // Metodología en 4 etapas' : '02 // 4-Stage Methodology'}
           </p>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight font-heading leading-tight">
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight font-heading leading-tight bg-gradient-to-b from-white to-slate-300 bg-clip-text text-transparent">
             {isEs
               ? 'De la incertidumbre a una IA privada funcionando, paso a paso'
               : 'From uncertainty to a working private AI, step by step'}
@@ -80,64 +82,69 @@ export const Methodology: React.FC = () => {
               ? 'Antes de recomendar hardware o escribir código, auditamos su operación para asegurar retorno real.'
               : 'Before recommending hardware or writing code, we audit your operation to ensure real business return.'}
           </p>
-        </div>
+        </MotionReveal>
 
         {/* 4-Stage Stepper Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {steps.map((step) => (
-            <div
+          {steps.map((step, idx) => (
+            <SpotlightCard
               key={step.number}
-              className={`relative rounded-2xl p-6 flex flex-col justify-between transition-all duration-200 ${
-                step.featured
-                  ? 'bg-gradient-to-b from-[#0F1E36] to-[#0B1424] border-2 border-sky-500/70 shadow-xl shadow-sky-500/10'
-                  : 'bg-[#0B1220] border border-slate-800 hover:border-slate-700'
-              }`}
+              featured={step.featured}
+              delay={idx * 0.08}
+              spotlightColor={step.featured ? 'rgba(6, 182, 212, 0.2)' : 'rgba(6, 182, 212, 0.12)'}
+              className="p-6"
             >
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-5">
-                  <span
-                    className={`font-mono text-2xl font-extrabold ${
-                      step.featured ? 'text-sky-400' : 'text-slate-500'
-                    }`}
-                  >
-                    {step.number}
-                  </span>
-                  {step.featured && (
-                    <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 font-semibold">
-                      {isEs ? 'Punto de partida' : 'Starting point'}
+              <div className="h-full flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-5">
+                    <span
+                      className={`font-mono text-2xl font-extrabold ${
+                        step.featured ? 'text-cyan-400' : 'text-slate-500 group-hover:text-slate-300 transition-colors'
+                      }`}
+                    >
+                      {step.number}
                     </span>
+                    {step.featured ? (
+                      <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 font-semibold">
+                        {isEs ? 'Punto de partida' : 'Starting point'}
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">
+                        {isEs ? `ETAPA ${step.number}` : `STAGE ${step.number}`}
+                      </span>
+                    )}
+                  </div>
+
+                  {step.badge && (
+                    <div className="mb-3.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/12 border border-emerald-500/35 text-[11px] font-semibold text-emerald-300">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
+                      <span>{step.badge}</span>
+                    </div>
                   )}
+
+                  <h3 className="text-base font-bold text-white mb-3 leading-snug font-heading">
+                    {step.title}
+                  </h3>
+
+                  <p className="text-sm text-slate-400 leading-relaxed">
+                    {step.desc}
+                  </p>
                 </div>
 
-                {step.badge && (
-                  <div className="mb-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-[11px] font-semibold text-emerald-300">
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                    <span>{step.badge}</span>
+                {step.featured && (
+                  <div className="pt-5 mt-6 border-t border-cyan-500/20">
+                    <button
+                      type="button"
+                      onClick={scrollToContact}
+                      className="btn-shimmer w-full py-2.5 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 transition cursor-pointer"
+                    >
+                      <span>{isEs ? 'Consultar por Etapa 01' : 'Inquire about Stage 01'}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 )}
-
-                <h3 className="text-base font-bold text-white mb-3 leading-snug font-heading">
-                  {step.title}
-                </h3>
-
-                <p className="text-sm text-slate-400 leading-relaxed">
-                  {step.desc}
-                </p>
               </div>
-
-              {step.featured && (
-                <div className="pt-5 mt-6 border-t border-sky-500/20">
-                  <button
-                    type="button"
-                    onClick={scrollToContact}
-                    className="w-full py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
-                  >
-                    <span>{isEs ? 'Consultar por Etapa 01' : 'Inquire about Stage 01'}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              )}
-            </div>
+            </SpotlightCard>
           ))}
         </div>
 

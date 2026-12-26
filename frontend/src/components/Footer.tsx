@@ -21,10 +21,10 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="bg-[#040811] border-t border-slate-800/80 pt-16 pb-12 text-slate-400 text-xs">
+    <footer className="bg-[#040811] border-t border-white/[0.06] pt-16 pb-12 text-slate-400 text-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-slate-800/80">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/[0.06]">
 
           {/* Brand Col */}
           <div className="md:col-span-5 space-y-4">
@@ -82,27 +82,27 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2">
               <li>
-                <AppLink to="/#problema" className="hover:text-sky-400 transition">
+                <AppLink to="/#problema" className="hover:text-cyan-400 transition">
                   {isEs ? 'IA Privada (On-Premise)' : 'Private AI (On-Premise)'}
                 </AppLink>
               </li>
               <li>
-                <AppLink to="/#metodologia" className="hover:text-sky-400 transition">
+                <AppLink to="/#metodologia" className="hover:text-cyan-400 transition">
                   {isEs ? 'Metodología en 4 Etapas' : '4-Stage Methodology'}
                 </AppLink>
               </li>
               <li>
-                <AppLink to="/#sectores" className="hover:text-sky-400 transition">
+                <AppLink to="/#sectores" className="hover:text-cyan-400 transition">
                   {isEs ? 'Sectores y Casos de Uso' : 'Industries & Use Cases'}
                 </AppLink>
               </li>
               <li>
-                <AppLink to="/#contacto" className="hover:text-sky-400 transition">
+                <AppLink to="/#contacto" className="hover:text-cyan-400 transition">
                   {isEs ? 'Solicitar Diagnóstico' : 'Request Diagnosis'}
                 </AppLink>
               </li>
-              <li className="pt-2 border-t border-slate-800/80">
-                <AppLink to="/productos-saas" className="text-slate-300 hover:text-sky-400 transition font-medium">
+              <li className="pt-2 border-t border-white/[0.06]">
+                <AppLink to="/productos-saas" className="text-cyan-300 hover:text-cyan-200 transition font-medium">
                   {isEs ? 'División Productos SaaS →' : 'SaaS Products Division →'}
                 </AppLink>
               </li>

@@ -16,6 +16,7 @@ import {
   Clock,
   Cpu
 } from 'lucide-react';
+import { MotionReveal } from './ui/MotionReveal';
 
 export const InteractiveSimulator: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -254,22 +255,22 @@ export const InteractiveSimulator: React.FC = () => {
   };
 
   return (
-    <section id="simulador" className="py-20 relative bg-slate-950/40 border-y border-slate-800/80">
+    <section id="simulador" className="py-20 relative bg-[#070D19] border-y border-white/[0.06]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900 border border-slate-700/80 text-xs font-semibold text-cyan-400 font-mono">
+        <MotionReveal className="text-center max-w-3xl mx-auto mb-12 space-y-3">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/70 backdrop-blur-md border border-white/10 text-xs font-semibold text-cyan-400 font-mono">
             <Sparkles className="w-3.5 h-3.5" />
             <span>{t('simulator.badge')}</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight font-heading">
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight font-heading bg-gradient-to-b from-white to-slate-300 bg-clip-text text-transparent">
             {t('simulator.title')}
           </h2>
           <p className="text-sm sm:text-base text-slate-400">
             {t('simulator.subtitle')}
           </p>
-        </div>
+        </MotionReveal>
 
         {/* Tab Selectors */}
         <div className="flex flex-wrap justify-center gap-2 mb-8">
@@ -323,7 +324,7 @@ export const InteractiveSimulator: React.FC = () => {
         </div>
 
         {/* Dynamic Simulator Container */}
-        <div className="max-w-4xl mx-auto rounded-3xl glass-panel-glow border border-slate-700/80 p-6 sm:p-8 shadow-2xl">
+        <div className="max-w-4xl mx-auto rounded-3xl bg-slate-900/50 backdrop-blur-xl border border-white/10 p-6 sm:p-8 shadow-2xl shadow-black/40">
           
           {/* ========================================================= */}
           {/* TAB 1: CHATBOT PLAYGROUND (GOOGLE GEMINI REAL-TIME)       */}

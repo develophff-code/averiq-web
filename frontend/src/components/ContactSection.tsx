@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { InstagramIcon, FacebookIcon } from './SocialIcons';
 import { SITE_CONTACT, buildWhatsAppUrl } from '../config/site';
+import { SpotlightCard } from './ui/SpotlightCard';
+import { MotionReveal } from './ui/MotionReveal';
 
 interface ContactSectionProps {
   mode?: 'consulting' | 'saas';
@@ -189,20 +191,22 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
   return (
     <section
       id="contacto"
-      className="py-24 relative overflow-hidden bg-[#060B14] border-t border-slate-800/90"
+      className="py-24 relative overflow-hidden bg-[#060B14] border-t border-white/[0.06]"
     >
+      <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[640px] h-[260px] bg-cyan-500/[0.05] rounded-full blur-3xl" aria-hidden="true" />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14 space-y-3.5">
-          <p className="text-xs font-mono uppercase tracking-widest text-sky-400 font-semibold">
+        <MotionReveal className="text-center max-w-3xl mx-auto mb-14 space-y-3.5">
+          <p className="text-xs font-mono uppercase tracking-widest text-cyan-400 font-semibold">
             {isConsulting
               ? isEs
-                ? 'Contacto ejecutivo • Diagnóstico Etapa 1'
-                : 'Executive Contact • Stage 1 Diagnosis'
+                ? '05 // Contacto ejecutivo • Diagnóstico Etapa 1'
+                : '05 // Executive Contact • Stage 1 Diagnosis'
               : t('contact.badge')}
           </p>
-          <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-white tracking-tight font-heading leading-tight">
+          <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-tight font-heading leading-tight bg-gradient-to-b from-white to-slate-300 bg-clip-text text-transparent">
             {isConsulting
               ? isEs
                 ? 'Evalúe el impacto de la IA privada en su empresa sin asumir riesgos'
@@ -216,13 +220,14 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                 : 'Schedule an initial 20-minute call to review your workflows and verify whether our Private AI Diagnosis (Stage 1) fits your operation.'
               : t('contact.subtitle')}
           </p>
-        </div>
+        </MotionReveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
 
           {/* Left Column: Direct Channels & Executive Guarantees */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="rounded-2xl bg-[#0B1220] p-7 sm:p-8 border border-slate-800 space-y-6">
+            <SpotlightCard className="p-7 sm:p-8" spotlightColor="rgba(16, 185, 129, 0.12)">
+              <div className="space-y-6">
               <div>
                 <h3 className="text-lg font-bold text-white font-heading">
                   {t('contact.direct_channels.title')}
@@ -303,9 +308,9 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
               </div>
 
               {/* Confidentiality & SLA notes */}
-              <div className="pt-4 border-t border-slate-800 space-y-2.5 text-xs text-slate-400">
+              <div className="pt-4 border-t border-white/10 space-y-2.5 text-xs text-slate-400">
                 <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-sky-400 shrink-0" />
+                  <Clock className="w-4 h-4 text-cyan-400 shrink-0" />
                   <span>
                     {isEs
                       ? 'Respuesta garantizada en menos de 24 horas hábiles.'
@@ -313,7 +318,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-sky-400 shrink-0" />
+                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
                   <span>
                     {isEs
                       ? 'Tratamiento confidencial y acuerdo NDA disponible desde la primera reunión.'
@@ -321,12 +326,13 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                   </span>
                 </div>
               </div>
-            </div>
+              </div>
+            </SpotlightCard>
           </div>
 
           {/* Right Column: Contact Form */}
           <div className="lg:col-span-7">
-            <div className="rounded-2xl bg-[#0B1220] p-7 sm:p-9 border border-slate-800 shadow-2xl">
+            <SpotlightCard className="p-7 sm:p-9" delay={0.08}>
               {isSubmitted ? (
                 <div className="text-center py-12 space-y-6 animate-in fade-in zoom-in-95 duration-300">
                   <div className="w-16 h-16 rounded-full bg-sky-500/15 border border-sky-400/50 text-sky-400 flex items-center justify-center mx-auto">
@@ -596,7 +602,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm shadow-lg shadow-sky-500/20 hover:shadow-sky-400/30 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                    className="btn-shimmer w-full py-4 rounded-xl bg-gradient-to-r from-cyan-500 to-[#06B6D4] hover:from-cyan-400 hover:to-cyan-300 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/25 hover:shadow-cyan-400/40 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                   >
                     {isSubmitting ? (
                       <span>{t('contact.form.submitting')}</span>
@@ -615,7 +621,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                   </button>
                 </form>
               )}
-            </div>
+            </SpotlightCard>
           </div>
 
         </div>
